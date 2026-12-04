@@ -1,0 +1,47 @@
+
+p:hover{
+
+    background: linear-gradient(to right red, green,blue);
+    border-radius: 12px;
+    color: rgb(255, 253, 253);
+}
+
+
+
+
+h1{
+    width: 180px;
+    height: 45px;
+    background-color: #b83b3b;
+    border-radius: 50px;
+    text-align: center;
+}
+
+
+
+
+h1:hover{
+
+
+    background: linear-gradient( 135deg, red, blue, yellow);
+  color: beige;
+
+
+
+}
+
+a:active{
+    color: rgb(87, 87, 182);
+}
+
+input:focus{
+    background-color: #b3ff00;
+
+}
+
+
+
+
+i{
+    color: #14d6ac;
+}

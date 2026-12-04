@@ -1,0 +1,21 @@
+*{
+    margin: 0;
+    padding: 0;
+    block-size: border-box;
+}
+
+table , th, td{ 
+     border: 1px solid black;
+     border-collapse:separate;
+}
+
+th, td{
+    text-align: center;
+    padding: 15px;
+}
+
+th{
+    text-align: left;
+}
+
+

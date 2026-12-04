@@ -1,0 +1,150 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #080b12;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 240px;
+  background: #0d111b;
+  border-right: 1px solid #202637;
+  padding: 25px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h2 {
+  font-size: 23px;
+  margin-bottom: 35px;
+}
+
+.sidebar h2 span {
+  color: #4388ff;
+}
+
+.new-project {
+  background: #2868ed;
+  color: white;
+  border: none;
+  padding: 13px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.menu {
+  margin-top: 35px;
+}
+
+.menu p {
+  color: #68758b;
+  font-size: 11px;
+  margin-bottom: 18px;
+}
+
+.menu div {
+  padding: 13px;
+  color: #9aa7bd;
+  border-radius: 8px;
+  margin-bottom: 7px;
+}
+
+.menu .active {
+  background: #182c50;
+  color: #62a0ff;
+}
+
+.profile {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  background: #2868ed;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.profile small {
+  display: block;
+  color: #77849a;
+  margin-top: 5px;
+}
+
+.main {
+  flex: 1;
+  padding: 25px 40px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  color: #8491a7;
+}
+
+header button {
+  background: #2868ed;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+}
+
+.welcome {
+  margin: 75px 0 35px;
+}
+
+.welcome h1 {
+  font-size: 38px;
+}
+
+.welcome h1 span {
+  color: #4388ff;
+}
+
+.welcome p {
+  color: #8290a7;
+  margin-top: 12px;
+}
+
+.editor {
+  background: #0d1421;
+  border: 1px solid #26344b;
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 900px;
+}
+
+.editor-top {
+  padding: 17px;
+  background: #141c2a;
+  display: flex;
+  justify-content: space-between;
+  color: #8fa0bb;
+  border-bottom: 1px solid #26344b;
+}
+
+.editor-content {
+  padding: 25px;
+  font-family: Consolas, monospace;
+  line-height: 2;
+  color: #8db7ff;
+}
+
+.editor-content span {
+  color: #59677e;
+  margin-right: 20px;
+}

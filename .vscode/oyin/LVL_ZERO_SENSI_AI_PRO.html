@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LVL ZERO • SENSI LAB</title>
+<style>
+:root{--bg:#070b14;--panel:#101827;--panel2:#0b1220;--line:#25334b;--text:#eef4ff;--muted:#9eacc3;--blue:#4f8cff;--cyan:#42e8f4;--green:#67e8a5;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#16346a 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-weight:900;letter-spacing:1.6px;font-size:19px}.brand span{color:var(--cyan)}.pill{border:1px solid #285a59;color:var(--green);background:#102721;padding:6px 10px;border-radius:99px;font-size:12px}
+.hero{padding:30px 0 20px}.eyebrow{color:var(--cyan);font-weight:800;letter-spacing:2px;font-size:11px}.hero h1{font-size:clamp(30px,6vw,54px);line-height:1.04;margin:10px 0}.hero h1 b{color:var(--cyan)}.hero p{color:var(--muted);max-width:700px;margin:12px 0}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}.panel{background:linear-gradient(150deg,#121d30,#0b1220);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 16px 40px #0003}.panel h2{margin:0 0 14px;font-size:17px}.field{margin:13px 0}.field label{display:block;color:#c6d2e5;font-size:12px;font-weight:700;margin-bottom:7px}.field select,.field input{width:100%;background:#080e19;color:var(--text);border:1px solid #2b3a53;border-radius:10px;padding:11px 12px;font:inherit;outline:none}.field select:focus,.field input:focus{border-color:var(--cyan)}.hint{color:var(--muted);font-size:12px;margin-top:5px}.btn{border:0;border-radius:11px;padding:11px 14px;font-weight:800;font:inherit;cursor:pointer;transition:.15s}.btn:active{transform:scale(.98)}.primary{background:linear-gradient(100deg,var(--blue),#6d7cff);color:white}.secondary{background:#18243a;color:#eaf1ff;border:1px solid #30435f}.ghost{background:transparent;border:1px solid #30435f;color:var(--text)}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow .btn{flex:1}.full{width:100%;margin-top:8px}.results{display:grid;gap:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{padding:13px;background:#0b1321;border:1px solid var(--line);border-radius:13px}.stat small{color:var(--muted);display:block}.stat strong{font-size:20px}.sectionhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.sectionhead h2{margin:0}.tag{font-size:11px;color:var(--cyan);border:1px solid #27505b;padding:4px 8px;border-radius:7px}.sensigrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sensibox{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#0a1120}.sensibox h3{font-size:14px;margin:0;padding:12px 13px;background:#131f32;border-bottom:1px solid var(--line)}.srow{display:flex;justify-content:space-between;gap:12px;padding:8px 13px;border-bottom:1px solid #1b293c;font-size:13px}.srow:last-child{border-bottom:0}.srow span{color:#b7c5da}.srow strong{font-variant-numeric:tabular-nums;color:white}.scopegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.scope{border:1px solid var(--line);border-radius:12px;padding:12px;background:#0a1120}.scope b{display:block;margin-bottom:8px}.scope .nums{display:grid;grid-template-columns:1fr 1fr;gap:7px}.num{background:#121d30;border-radius:8px;padding:8px}.num small{display:block;color:var(--muted);font-size:10px}.num strong{font-size:17px}.feedback{display:grid;grid-template-columns:1fr 1fr;gap:10px}.feedback .field{margin:0}.notice{border:1px solid #6c5126;background:#241b0c;color:#f4d7a0;border-radius:12px;padding:12px;font-size:12px}.success{color:var(--green);font-size:12px;min-height:18px;margin-top:8px}.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:24px}.hidden{display:none}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.wrap{padding:16px 11px 32px}.panel{padding:14px}.sensigrid,.scopegrid,.feedback{grid-template-columns:1fr}.stats .stat{padding:9px}.stat strong{font-size:17px}.hero{padding-top:25px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">LVL ZERO <span>• SENSI LAB</span></div><div class="pill">● OFFLINE • ISHLAYDI</div></header>
+<section class="hero"><div class="eyebrow">PUBG MOBILE SENSITIVITY BUILDER</div><h1>O‘zingga mos <b>sensitivity.</b></h1><p>Qurilmang, FPS va o‘yin uslubingga mos boshlang‘ich qiymatlar. Natijani sinab ko‘r, keyin testga qarab aniqroq sozla.</p></section>
+<div class="layout">
+<aside class="panel">
+<h2>⚙️ O‘yin sozlamalari</h2>
+<div class="field"><label for="device">Telefon modeli</label><input id="device" value="Samsung Galaxy A30" maxlength="60"></div>
+<div class="field"><label for="fps">FPS</label><select id="fps"><option>30</option><option>40</option><option selected>60</option><option>90</option><option>120</option></select></div>
+<div class="field"><label for="gyro">Giroskop</label><select id="gyro"><option value="always" selected>Doim yoqilgan</option><option value="scope">Faqat nishonga olganda</option><option value="off">O‘chiq</option></select></div>
+<div class="field"><label for="style">O‘yin uslubi</label><select id="style"><option value="balanced">Muvozanatli</option><option value="rush">Rush / yaqin masofa</option><option value="spray" selected>M416 spray / o‘rta masofa</option><option value="sniper">Uzoq masofa / sniper</option></select></div>
+<div class="field"><label for="finger">Nechta barmoq?</label><select id="finger"><option value="2">2 barmoq</option><option value="3">3 barmoq</option><option value="4" selected>4 barmoq</option><option value="5">5 barmoq</option><option value="6">6 barmoq</option></select></div>
+<div class="field"><label for="weapon">Asosiy qurol</label><select id="weapon"><option value="M416" selected>M416</option><option value="AUG">AUG</option><option value="AKM">AKM</option><option value="UMP45">UMP45</option><option value="SCAR-L">SCAR-L</option><option value="Other">Boshqa</option></select></div>
+<div class="field"><label for="priority">Asosiy maqsad</label><select id="priority"><option value="steady" selected>Sprayni tekis qilish</option><option value="head">Nishonni tez boshga olib borish</option><option value="close">Yaqin masofada tez burilish</option></select></div>
+<button class="btn primary full" id="generate">✦ SENSI HISOBLASH</button>
+<button class="btn secondary full" id="reset">Qayta boshlash</button>
+<div class="hint">Qiymatlar taxminiy boshlang‘ich preset. Telefon va qo‘l harakati farq qiladi.</div>
+</aside>
+<main class="results">
+<div class="panel"><div class="sectionhead"><h2>Natija</h2><span class="tag" id="profileTag">M416 • 60 FPS</span></div><div class="stats"><div class="stat"><small>FPS profili</small><strong id="statFps">60</strong></div><div class="stat"><small>Giroskop</small><strong id="statGyro">ON</strong></div><div class="stat"><small>Qurol</small><strong id="statWeapon">M416</strong></div></div><div class="success" id="status" aria-live="polite">Boshlang‘ich sozlamalar tayyor.</div></div>
+<div class="panel"><div class="sectionhead"><h2>📷 Kamera sezuvchanligi</h2><span class="tag">LOOK</span></div><div class="sensigrid" id="camera"></div></div>
+<div class="panel"><div class="sectionhead"><h2>🎯 ADS sezuvchanligi</h2><span class="tag">FIRING</span></div><div class="sensigrid" id="ads"></div></div>
+<div class="panel"><div class="sectionhead"><h2>🌀 Giroskop sezuvchanligi</h2><span class="tag" id="gyroTag">GYRO ON</span></div><div class="sensigrid" id="gyroBox"></div></div>
+<div class="panel"><div class="sectionhead"><h2>🌀 Giroskop ADS sezuvchanligi</h2><span class="tag">SPRAY CONTROL</span></div><div class="sensigrid" id="gyroAds"></div></div>
+<div class="panel"><div class="sectionhead"><h2>🧪 Sinovdan keyin moslash</h2></div><p class="hint">Training Ground’da 3x bilan 30–50 metrda sinab ko‘r. Qaysi holat bo‘layotganini tanla — sayt qiymatlarni ozgina o‘zgartiradi.</p>
+<div class="feedback"><div class="field"><label for="testScope">Qaysi nishon?</label><select id="testScope"><option value="Red Dot">Nuqta / Red Dot</option><option value="3x">3x</option><option value="4x">4x</option><option value="6x">6x</option><option value="No Scope">Nishonsiz</option></select></div><div class="field"><label for="testResult">Natija</label><select id="testResult"><option value="up">O‘q yuqoriga ketadi</option><option value="down">O‘q pastga ketadi</option><option value="shake">Nishon juda titraydi</option><option value="slow">Nishonga sekin yetadi</option><option value="fast">Nishondan oshib ketadi</option></select></div></div>
+<div class="btnrow" style="margin-top:12px"><button class="btn primary" id="tune">Sinovga qarab moslash</button><button class="btn secondary" id="copy">Barchasini nusxalash</button></div><div class="success" id="tuneStatus" aria-live="polite"></div></div>
+<div class="notice">Eslatma: bu sayt offline ishlaydigan hisoblash vositasi, internetdagi haqiqiy AI emas. PUBG versiyasi, qurilma va o‘yinchi odatiga qarab ideal qiymatlar farq qiladi. Eng to‘g‘ri natija — o‘yinda sinab, kichik qadamlar bilan moslash.</div>
+</main></div>
+<div class="foot">LVL ZERO SENSI LAB • Sozlamalar ushbu brauzerda saqlanishi mumkin.</div>
+</div>
+<script>
+(function(){
+'use strict';
+const scopes=['3-shaxs nishonsiz','1-shaxs nishonsiz','Red Dot / Holographic','2x','3x','4x / VSS','6x','8x'];
+const state={};
+const $=id=>document.getElementById(id);
+function clamp(v,min=1,max=400){return Math.max(min,Math.min(max,Math.round(v)))}
+function getSettings(){
+ const fps=Number($('fps').value), gyro=$('gyro').value, style=$('style').value, finger=Number($('finger').value), weapon=$('weapon').value, priority=$('priority').value;
+ let fpsFactor=fps<=30?.90:fps<=40?.95:fps<=60?1:fps<=90?1.035:1.06;
+ let styleFactor=style==='rush'?1.12:style==='sniper'?.88:style==='spray'?1.0:1.02;
+ let fingerFactor=finger<=2?.94:finger===3?.98:finger===4?1:finger===5?1.02:1.04;
+ let weaponFactor=weapon==='AKM'?.92:weapon==='UMP45'?1.06:weapon==='AUG'?1.01:1;
+ let priorityFactor=priority==='head'?1.06:priority==='close'?1.1:1;
+ return {fps,gyro,style,finger,weapon,priority,fpsFactor,styleFactor,fingerFactor,weaponFactor,priorityFactor};
+}
+function makeValues(){
+ const s=getSettings();
+ const cameraBase=[120,115,55,42,32,22,14,10];
+ const adsBase=[1,1,48,38,28,20,12,8];
+ const gyroBase=[350,350,330,300,240,200,100,70];
+ const gyroAdsBase=[350,350,320,290,230,190,95,65];
+ const mult=s.fpsFactor*s.styleFactor*s.fingerFactor*s.weaponFactor*s.priorityFactor;
+ const make=(arr,type)=>arr.map((v,i)=>{
+   let m=mult;
+   if(type==='camera' && i>=5)m*=.94;
+   if(type==='ads' && i<2)m=1;
+   if(type.startsWith('gyro') && s.gyro==='scope' && i<2)m=.25;
+   if(type.startsWith('gyro') && s.gyro==='off')return 0;
+   if(type==='gyro' && s.priority==='steady' && i>=2)m*=1.02;
+   if(type==='gyroAds' && s.style==='spray' && i>=2)m*=1.04;
+   return clamp(v*m,0,type.startsWith('gyro')?400:200);
+ });
+ return {camera:make(cameraBase,'camera'),ads:make(adsBase,'ads'),gyro:make(gyroBase,'gyro'),gyroAds:make(gyroAdsBase,'gyroAds'),s};
+}
+function renderGroup(id,values,zero=false){
+ const el=$(id);el.innerHTML='';
+ scopes.forEach((name,i)=>{
+  const card=document.createElement('div');card.className='scope';
+  const title=document.createElement('b');title.textContent=name;card.appendChild(title);
+  const nums=document.createElement('div');nums.className='nums';
+  [['Qiymat',values[i]]].forEach(([label,value])=>{
+   const n=document.createElement('div');n.className='num';const sm=document.createElement('small');sm.textContent=label;const st=document.createElement('strong');st.textContent=value+'%';n.append(sm,st);nums.appendChild(n);
+  });
+  card.appendChild(nums);el.appendChild(card);
+ });
+}
+function render(){
+ const v=makeValues();state.camera=v.camera;state.ads=v.ads;state.gyro=v.gyro;state.gyroAds=v.gyroAds;
+ renderGroup('camera',v.camera);renderGroup('ads',v.ads);renderGroup('gyroBox',v.gyro);renderGroup('gyroAds',v.gyroAds);
+ $('profileTag').textContent=v.s.weapon+' • '+v.s.fps+' FPS';
+ $('statFps').textContent=v.s.fps;$('statGyro').textContent=v.s.gyro==='off'?'OFF':v.s.gyro==='scope'?'SCOPE':'ON';$('statWeapon').textContent=v.s.weapon;
+ $('gyroTag').textContent=v.s.gyro==='off'?'GYRO OFF':v.s.gyro==='scope'?'SCOPE GYRO':'GYRO ON';
+ $('status').textContent='Hisoblandi: '+($('device').value.trim()||'Telefon')+' • '+v.s.fps+' FPS • '+v.s.finger+' barmoq.';
+ try{localStorage.setItem('lvlzero_sensi_v1',JSON.stringify({device:$('device').value,fps:$('fps').value,gyro:$('gyro').value,style:$('style').value,finger:$('finger').value,weapon:$('weapon').value,priority:$('priority').value}))}catch(e){}
+}
+function tune(){
+ const s=getSettings(), scope=$('testScope').value, result=$('testResult').value;
+ let idx=scope==='No Scope'?0:scope==='Red Dot'?2:scope==='3x'?4:scope==='4x'?5:6;
+ let changed=[];
+ // upward recoil: raise gyro ADS to pull down more. Without gyro, raise ADS modestly.
+ if(result==='up'){
+   if(s.gyro==='off')state.ads[idx]=clamp(state.ads[idx]*1.06,0,200);
+   else state.gyroAds[idx]=clamp(state.gyroAds[idx]*1.07,0,400);
+   changed.push(s.gyro==='off'?'ADS +6%':'Giroskop ADS +7%');
+ }else if(result==='down'){
+   if(s.gyro==='off')state.ads[idx]=clamp(state.ads[idx]*.94,0,200);
+   else state.gyroAds[idx]=clamp(state.gyroAds[idx]*.93,0,400);
+   changed.push(s.gyro==='off'?'ADS −6%':'Giroskop ADS −7%');
+ }else if(result==='shake'){
+   state.gyro[idx]=clamp(state.gyro[idx]*.94,0,400);state.gyroAds[idx]=clamp(state.gyroAds[idx]*.94,0,400);
+   state.camera[idx]=clamp(state.camera[idx]*.96,0,200);changed.push('Gyro −6%, kamera −4%');
+ }else if(result==='slow'){
+   state.camera[idx]=clamp(state.camera[idx]*1.06,0,200);changed.push('Kamera +6%');
+ }else{
+   state.camera[idx]=clamp(state.camera[idx]*.94,0,200);changed.push('Kamera −6%');
+ }
+ renderGroup('camera',state.camera);renderGroup('ads',state.ads);renderGroup('gyroBox',state.gyro);renderGroup('gyroAds',state.gyroAds);
+ $('tuneStatus').textContent=scope+' uchun moslandi: '+changed.join(', ')+'. Yana sinab ko‘r.';
+}
+function allText(){
+ const labels=[['KAMERA','camera'],['ADS','ads'],['GIROSKOP','gyro'],['GIROSKOP ADS','gyroAds']];
+ let out='LVL ZERO SENSI LAB\\n'+$('device').value+' | '+$('fps').value+' FPS | '+$('weapon').value+'\\n\\n';
+ labels.forEach(([label,key])=>{out+=label+'\\n';scopes.forEach((name,i)=>out+=name+': '+state[key][i]+'%\\n');out+='\\n'});
+ return out;
+}
+$('generate').addEventListener('click',()=>{render();$('status').textContent='Yangi sozlamalar hisoblandi.'});
+['fps','gyro','style','finger','weapon','priority'].forEach(id=>$(id).addEventListener('change',render));
+$('reset').addEventListener('click',()=>{ $('device').value='Samsung Galaxy A30';$('fps').value='60';$('gyro').value='always';$('style').value='spray';$('finger').value='4';$('weapon').value='M416';$('priority').value='steady';render();$('tuneStatus').textContent='Boshlang‘ich sozlamalar tiklandi.'});
+$('tune').addEventListener('click',tune);
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(allText());$('tuneStatus').textContent='Barcha qiymatlar nusxalandi.'}catch(e){const ta=document.createElement('textarea');ta.value=allText();document.body.appendChild(ta);ta.select();try{document.execCommand('copy');$('tuneStatus').textContent='Barcha qiymatlar nusxalandi.'}catch(err){$('tuneStatus').textContent='Nusxalash bloklandi. Matnni qo‘lda belgilang.'}ta.remove()}});
+try{const saved=JSON.parse(localStorage.getItem('lvlzero_sensi_v1')||'null');if(saved){Object.keys(saved).forEach(k=>{if($(k))$(k).value=saved[k]})}}catch(e){}
+render();
+})();
+</script>
+</body>
+</html>

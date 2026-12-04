@@ -1,0 +1,21 @@
+div{
+    width: 500px;
+    height: 100px;
+    background-color: #974949;
+}
+
+p{
+    max-width: 500px;
+
+
+min-width: 100px;
+
+max-height: 30px;
+
+min-height: 29px;
+
+    width: 80px;
+    height: 10px;
+    background-color: #1f9e25;
+
+}

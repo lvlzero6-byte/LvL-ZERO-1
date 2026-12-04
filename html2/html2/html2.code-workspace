@@ -1,0 +1,37 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"path": "../../html3"
+		},
+		{
+			"path": "../../html7"
+		},
+		{
+			"path": "../../html8"
+		},
+		{
+			"path": "../../html9"
+		},
+		{
+			"path": "../../html11"
+		},
+		{
+			"path": "../../html12"
+		},
+		{
+			"path": "../../Takrorlash"
+		},
+		{
+			"path": "../../ZEYNIN.AI"
+		},
+		{
+			"path": "../../zeynin-ai"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "html2"
+	}
+}

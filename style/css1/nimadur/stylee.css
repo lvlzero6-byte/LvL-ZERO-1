@@ -1,0 +1,33 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: sans-serif;
+}
+body{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.container{
+    min-width: 1440px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+
+
+.nav_c{
+    
+   width: 1440;
+    height: 188;
+    top: 712px;
+    angle: 0 deg;
+    opacity: 1;
+
+
+
+}

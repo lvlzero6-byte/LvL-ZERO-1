@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMW M MOTORSPORT 3D — PRO MAX RACING & FORSAJ SIMULATOR</title>
+<style>
+  :root {
+    --m-blue: #0066b1;
+    --m-violet: #2e2967;
+    --m-red: #e31b23;
+    --panel-bg: rgba(8, 12, 22, 0.88);
+    --panel-border: rgba(255, 255, 255, 0.15);
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #050811;
+    color: #f8fafc;
+  }
+  #gameCanvas {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+  }
+
+  .m-stripe {
+    height: 4px;
+    width: 100%;
+    background: linear-gradient(90deg, #0066b1 0%, #0066b1 33%, #2e2967 33%, #2e2967 66%, #e31b23 66%, #e31b23 100%);
+    border-radius: 2px;
+  }
+
+  /* Forsaj Nitro Screen Warp */
+  #nitroVignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    background: radial-gradient(circle, transparent 48%, rgba(0, 195, 255, 0.42) 84%, rgba(168, 85, 247, 0.55) 100%);
+  }
+
+  /* In-Race HUD */
+  #raceHud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    display: none;
+  }
+
+  .hud-top-left {
+    position: absolute;
+    top: 16px; left: 16px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .minimap-box {
+    width: 176px; height: 176px;
+    background: var(--panel-bg);
+    border: 2px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.65);
+    backdrop-filter: blur(8px);
+  }
+  #minimapCanvas { width: 100%; height: 100%; display: block; }
+
+  .standings-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    min-width: 220px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+  }
+  .standings-title {
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #38bdf8;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 4px;
+  }
+  .st-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 0;
+    color: #cbd5e1;
+  }
+  .st-row.player-row {
+    color: #4ade80;
+    font-weight: 900;
+  }
+
+  /* Start Lights & Drift Banner */
+  #startLightsBox {
+    position: absolute;
+    top: 22px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(8, 12, 22, 0.94);
+    border: 2px solid rgba(255,255,255,0.22);
+    padding: 12px 24px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.8);
+  }
+  .lights-row { display: flex; gap: 12px; }
+  .f1-light {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 2px solid #475569;
+  }
+  .f1-light.red { background: #ef4444; box-shadow: 0 0 18px #ef4444; border-color: #fca5a5; }
+  .f1-light.green { background: #22c55e; box-shadow: 0 0 20px #22c55e; border-color: #86efac; }
+  #countdownText { font-size: 16px; font-weight: 900; letter-spacing: 1.5px; color: #fff; }
+
+  #driftBanner {
+    position: absolute;
+    top: 112px; left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, rgba(227,27,35,0.92), rgba(0,102,177,0.92));
+    border: 1px solid rgba(255,255,255,0.4);
+    padding: 6px 22px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  /* Top-Right Metrics */
+  .hud-top-right {
+    position: absolute;
+    top: 16px; right: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .race-metrics {
+    display: flex;
+    gap: 12px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    padding: 10px 18px;
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  .metric-box {
+    text-align: center;
+    padding: 0 10px;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .metric-box:last-child { border-right: none; }
+  .metric-label { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; }
+  .metric-val { font-size: 24px; font-weight: 900; color: #fff; }
+  .metric-val span { font-size: 14px; color: #94a3b8; }
+
+  .hud-action-btns {
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .hud-btn {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: #f8fafc;
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .hud-btn:hover { background: #0066b1; border-color: #38bdf8; }
+
+  /* Interactive NITRO Button on HUD */
+  #hudNitroBtn {
+    pointer-events: auto;
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #0284c7 0%, #38bdf8 50%, #a855f7 100%);
+    border: 2px solid #bae6fd;
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 0 25px rgba(56, 189, 248, 0.65);
+    transition: transform 0.1s;
+  }
+  #hudNitroBtn:active { transform: translateX(-50%) scale(0.95); }
+
+  /* Bottom-Right BMW M Live Cockpit Digital Cluster */
+  .m-cluster {
+    position: absolute;
+    bottom: 20px; right: 20px;
+    width: 345px;
+    background: linear-gradient(160deg, rgba(10, 15, 26, 0.95) 0%, rgba(18, 25, 42, 0.95) 100%);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+  }
+  .cluster-inner { padding: 14px 18px; }
+  .cluster-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  #hudCarName { font-size: 12px; font-weight: 900; color: #38bdf8; letter-spacing: 0.8px; }
+  .m-mode-badge {
+    background: rgba(227, 27, 35, 0.25);
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+  .speed-gear-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .speed-display { display: flex; align-items: baseline; gap: 6px; }
+  #speedVal {
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .speed-unit { font-size: 13px; font-weight: 800; color: #94a3b8; }
+  .gear-box {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 4px 14px;
+    text-align: center;
+  }
+  .gear-label { font-size: 9px; font-weight: 800; color: #94a3b8; display: block; }
+  #gearVal { font-size: 26px; font-weight: 900; color: #fbbf24; }
+
+  .bar-group { margin-top: 6px; }
+  .bar-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 800;
+    color: #cbd5e1;
+    margin-bottom: 3px;
+  }
+  .bar-track {
+    width: 100%; height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  #rpmBarFill {
+    width: 20%; height: 100%;
+    background: linear-gradient(90deg, #0066b1 0%, #fbbf24 72%, #ef4444 100%);
+    transition: width 0.05s linear;
+  }
+  #nosBarFill {
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, #0284c7, #38bdf8, #a855f7);
+    transition: width 0.06s linear;
+  }
+
+  .race-keys-pill {
+    position: absolute;
+    bottom: 20px; left: 20px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 12px;
+    color: #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    backdrop-filter: blur(8px);
+  }
+  .k-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.24);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 800;
+    color: #fff;
+    font-size: 11px;
+    margin-right: 4px;
+  }
+
+  /* Finish Modal */
+  #finishModal {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(520px, 92vw);
+    background: rgba(10, 15, 25, 0.96);
+    border: 2px solid #0066b1;
+    border-radius: 18px;
+    padding: 26px;
+    z-index: 25;
+    display: none;
+    text-align: center;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.85);
+  }
+  #finishTitle { font-size: 28px; font-weight: 900; color: #fbbf24; margin-bottom: 8px; }
+  #finishStats { font-size: 14px; color: #cbd5e1; margin-bottom: 20px; line-height: 1.6; }
+
+  /* =========================================================
+     SHOWROOM / GARAGE OVERLAY
+     ========================================================= */
+  #garageOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    padding: 18px;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(6,10,18,0.85) 0%, rgba(6,10,18,0.05) 34%, rgba(6,10,18,0.05) 66%, rgba(6,10,18,0.85) 100%);
+  }
+  .garage-col {
+    width: 375px;
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    background: rgba(10, 15, 26, 0.92);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 16px;
+    padding: 16px 18px;
+    pointer-events: auto;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 55px rgba(0,0,0,0.75);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .garage-col::-webkit-scrollbar { width: 5px; }
+  .garage-col::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+
+  .brand-header {
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    padding-bottom: 8px;
+  }
+  .brand-title { font-size: 19px; font-weight: 900; letter-spacing: 0.6px; color: #fff; }
+  .brand-sub { font-size: 11px; font-weight: 700; color: #38bdf8; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  .sec-label {
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .model-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .model-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .model-card:hover { background: rgba(0, 102, 177, 0.22); border-color: #38bdf8; }
+  .model-card.active {
+    background: linear-gradient(135deg, rgba(0,102,177,0.42), rgba(227,27,35,0.28));
+    border-color: #38bdf8;
+    box-shadow: 0 0 14px rgba(56,189,248,0.35);
+  }
+  .mc-name { font-size: 12.5px; font-weight: 900; color: #fff; }
+  .mc-sub  { font-size: 10px; color: #94a3b8; font-weight: 700; margin-top: 2px; }
+
+  .specs-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 10px;
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .spec-row { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; }
+  .spec-row strong { color: #38bdf8; }
+
+  .swatch-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .color-swatch {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.25);
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .color-swatch:hover, .color-swatch.active {
+    transform: scale(1.16);
+    border-color: #fff;
+    box-shadow: 0 0 10px rgba(255,255,255,0.6);
+  }
+  #customColorPicker { width: 32px; height: 26px; border: none; background: transparent; cursor: pointer; }
+
+  .cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .cfg-item label {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    color: #94a3b8;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .cfg-item select {
+    width: 100%;
+    background: #080d17;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 6px 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    outline: none;
+  }
+
+  .start-race-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #0066b1 0%, #2e2967 50%, #e31b23 100%);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(227, 27, 35, 0.4);
+    transition: transform 0.12s, filter 0.12s;
+  }
+  .start-race-btn:hover { filter: brightness(1.15); transform: translateY(-2px); }
+
+  .nitro-preview-btn {
+    width: 100%;
+    background: linear-gradient(90deg, rgba(2,132,199,0.35), rgba(168,85,247,0.35));
+    border: 1px solid #38bdf8;
+    color: #bae6fd;
+    padding: 9px 14px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .nitro-preview-btn:hover { background: rgba(56, 189, 248, 0.35); color: #fff; }
+
+  /* Center Showroom Badge */
+  #showroomCenterBadge {
+    position: fixed;
+    bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(9, 13, 22, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 10px 26px;
+    border-radius: 999px;
+    z-index: 19;
+    text-align: center;
+    pointer-events: none;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+  }
+  #showroomTitle { font-size: 16px; font-weight: 900; color: #fff; }
+  #showroomSub { font-size: 11px; color: #38bdf8; font-weight: 700; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+<div id="nitroVignette"></div>
+
+<div id="showroomCenterBadge">
+  <div id="showroomTitle">BMW M5 CS (F90) — 635 HP V8 TWIN-TURBO</div>
+  <div id="showroomSub">Sichqoncha bilan 3D mashinani aylantirib ko'ring • [SHIFT] Nitro alangasi</div>
+</div>
+
+<!-- SHOWROOM & CONFIGURATOR OVERLAY -->
+<div id="garageOverlay">
+  <!-- Left Column: BMW Model Selection & Paint Studio -->
+  <div class="garage-col">
+    <div class="m-stripe"></div>
+    <div class="brand-header">
+      <div class="brand-title">BMW M GARAJ — 3D SHOWROOM</div>
+      <div class="brand-sub">Aerodinamik 3D modellar va tyuning</div>
+    </div>
+
+    <div>
+      <span class="sec-label">1. BMW Rusumini Tanlang (8 ta 3D Model)</span>
+      <div class="model-list" id="modelList"></div>
+    </div>
+
+    <div class="specs-box">
+      <div class="spec-row"><span>Dvigatel quvvati:</span><strong id="specHP">635 ot kuchi (V8)</strong></div>
+      <div class="spec-row"><span>Maksimal tezlik:</span><strong id="specTop">335 km/soat</strong></div>
+      <div class="spec-row"><span>0–100 km/soat:</span><strong id="specAcc">2.9 soniya</strong></div>
+      <div class="spec-row"><span>Kuzov turi:</span><strong id="specBody">M Super Sedan</strong></div>
+    </div>
+
+    <div>
+      <span class="sec-label">2. Kuzov Rangi (Zavod M Ranglari + Tanlagich)</span>
+      <div class="swatch-row">
+        <div class="color-swatch active" data-col="#1a3c30" title="Frozen Deep Green (M5 CS)" style="background:#1a3c30"></div>
+        <div class="color-swatch" data-col="#14171f" title="Carbon Black (XM)" style="background:#14171f"></div>
+        <div class="color-swatch" data-col="#0052cc" title="Marina Bay Blue" style="background:#0052cc"></div>
+        <div class="color-swatch" data-col="#d4e119" title="Sao Paulo Yellow" style="background:#d4e119"></div>
+        <div class="color-swatch" data-col="#0d6e4c" title="Isle of Man Green" style="background:#0d6e4c"></div>
+        <div class="color-swatch" data-col="#d91b2e" title="Imola Red" style="background:#d91b2e"></div>
+        <div class="color-swatch" data-col="#f1f5f9" title="Alpine White" style="background:#f1f5f9"></div>
+        <div class="color-swatch" data-col="#ea580c" title="Fire Orange" style="background:#ea580c"></div>
+        <div class="color-swatch" data-col="#6b21a8" title="Twilight Purple" style="background:#6b21a8"></div>
+        <input type="color" id="customColorPicker" value="#1a3c30" title="Istalgan rangni tanlash">
+      </div>
+    </div>
+
+    <div class="cfg-grid">
+      <div class="cfg-item">
+        <label for="finishSelect">Bo'yoq Jilosi</label>
+        <select id="finishSelect">
+          <option value="metallic" selected>Metallic (Yaltiroq lak)</option>
+          <option value="matte">Frozen Matte (Matoviy)</option>
+          <option value="chrome">Chrome (Oyna jilosi)</option>
+        </select>
+      </div>
+      <div class="cfg-item">
+        <label for="rimSelect">10-Spitsali Diska Rangi</label>
+        <select id="rimSelect">
+          <option value="gold" selected>CS Gold Bronze</option>
+          <option value="black">M Jet Black</option>
+          <option value="silver">Silver Forged</option>
+          <option value="red">Crimson Sport</option>
+        </select>
+      </div>
+      <div class="cfg-item">
+        <label for="drlSelect">Laser Fara (DRL) Chirog'i</label>
+        <select id="drlSelect">
+          <option value="yellow" selected>CS Laser Yellow</option>
+          <option value="white">Angel Eye Oq</option>
+          <option value="red">Demon Red</option>
+          <option value="blue">BMW i-Blue</option>
+        </select>
+      </div>
+      <div class="cfg-item">
+        <label for="neonSelect">Tag Neon Chiroq (Forsaj)</label>
+        <select id="neonSelect">
+          <option value="cyan" selected>Forsaj Ko'k Neon</option>
+          <option value="red">Qizil M-Neon</option>
+          <option value="gold">Oltin Neon</option>
+          <option value="off">O'chirilgan</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="nitro-preview-btn" id="testNitroBtn">🔥 GARAJDA NITRO ALANGASINI YOQISH / O'CHIRISH</button>
+  </div>
+
+  <!-- Right Column: Arena, Laps, Bots & Launch -->
+  <div class="garage-col">
+    <div class="m-stripe"></div>
+    <div class="brand-header">
+      <div class="brand-title">POYGA VA ARENA SOZLAMALARI</div>
+      <div class="brand-sub">Yolg'iz yoki Botlar bilan poyga</div>
+    </div>
+
+    <div class="cfg-item">
+      <label for="arenaSelect">3. Poyga Arenasini Tanlang (4 Xarita)</label>
+      <select id="arenaSelect">
+        <option value="night_city" selected>1. Tungi Toshkent / Forsaj Neon Shosse</option>
+        <option value="nurburgring">2. Nürburgring GP Sport Avtodromi (Kunduzgi)</option>
+        <option value="dubai">3. Dubay Cho'l Avtobani (Quyosh botishi)</option>
+        <option value="mountain">4. Tog'li Drift Serpantini (Qorli / Tumanli)</option>
+      </select>
+    </div>
+
+    <div class="cfg-grid">
+      <div class="cfg-item">
+        <label for="lapsSelect">4. Aylanalar Soni (Lap)</label>
+        <select id="lapsSelect">
+          <option value="1">1 Lap (Sprint)</option>
+          <option value="2">2 Lap</option>
+          <option value="3" selected>3 Lap (Standart)</option>
+          <option value="5">5 Lap (Pro)</option>
+          <option value="10">10 Lap (Marafon)</option>
+          <option value="99">Cheksiz (Erkin / Drift)</option>
+        </select>
+      </div>
+      <div class="cfg-item">
+        <label for="botsSelect">5. Botlar Soni (Raqiblar)</label>
+        <select id="botsSelect">
+          <option value="0">0 ta — Yolg'iz (Time Trial)</option>
+          <option value="1">1 ta — Duel (M5 CS vs XM)</option>
+          <option value="3">3 ta BMW Bot</option>
+          <option value="5" selected>5 ta BMW Bot (6 mashina)</option>
+          <option value="7">7 ta BMW Bot (To'liq Grid)</option>
+        </select>
+      </div>
+      <div class="cfg-item">
+        <label for="aiDiffSelect">Botlar Qiyinchiligi</label>
+        <select id="aiDiffSelect">
+          <option value="easy">Oson (Havaskor)</option>
+          <option value="medium" selected>O'rta (M Driver)</option>
+          <option value="hard">Pro Max (Forsaj Legend)</option>
+        </select>
+      </div>
+      <div class="cfg-item">
+        <label for="handlingSelect">Boshqaruv Rejimi</label>
+        <select id="handlingSelect">
+          <option value="grip" selected>M xDrive (4WD Barqaror)</option>
+          <option value="drift">2WD Drift Mode (Sirpanuvchan)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="specs-box" style="font-size:11.5px; color:#cbd5e1; gap:5px">
+      <div><span class="k-badge">W / S</span> yoki <span class="k-badge">↑ / ↓</span> Gaz va Tormoz / Orqaga</div>
+      <div><span class="k-badge">A / D</span> yoki <span class="k-badge">← / →</span> Chapga va O'ngga burilish</div>
+      <div><span class="k-badge">SHIFT / N / E</span> Forsaj Twin-Nitro (Ko'k Alanga!)</div>
+      <div><span class="k-badge">SPACE</span> Qo'l tormozi — Drift va Tutun</div>
+      <div><span class="k-badge">C</span> Kamerani almashtirish (5 xil rakurs)</div>
+      <div><span class="k-badge">G</span> Garajga qaytish / Mashinani almashtirish</div>
+    </div>
+
+    <button class="start-race-btn" id="startRaceBtn">POYGANI BOSHLASH — START!</button>
+  </div>
+</div>
+
+<!-- IN-RACE HUD -->
+<div id="raceHud">
+  <div class="hud-top-left">
+    <div class="minimap-box">
+      <canvas id="minimapCanvas" width="176" height="176"></canvas>
+    </div>
+    <div class="standings-card">
+      <div class="standings-title">POYGA JADVALI (LIVE)</div>
+      <div id="standingsList"></div>
+    </div>
+  </div>
+
+  <div id="startLightsBox">
+    <div class="lights-row">
+      <div class="f1-light" id="l1"></div>
+      <div class="f1-light" id="l2"></div>
+      <div class="f1-light" id="l3"></div>
+      <div class="f1-light" id="l4"></div>
+      <div class="f1-light" id="l5"></div>
+    </div>
+    <div id="countdownText">TAYYORLANING...</div>
+  </div>
+
+  <div id="driftBanner">FORSAJ DRIFT: +250 BALL!</div>
+
+  <div class="hud-top-right">
+    <div class="race-metrics">
+      <div class="metric-box">
+        <div class="metric-label">O'rin (Pos)</div>
+        <div class="metric-val" id="posText">1<span>/6</span></div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Aylana (Lap)</div>
+        <div class="metric-val" id="lapText">1<span>/3</span></div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Vaqt</div>
+        <div class="metric-val" id="timeText">00:00.0</div>
+      </div>
+    </div>
+    <div class="hud-action-btns">
+      <button class="hud-btn" id="camSwitchBtn">[C] Kamera: Orqadan</button>
+      <button class="hud-btn" id="restartRaceBtn">[R] Qayta Start</button>
+      <button class="hud-btn" id="backGarageBtn">[G] 3D Garaj</button>
+    </div>
+  </div>
+
+  <button id="hudNitroBtn" title="Bosib turing yoki SHIFT tugmasini bosing">⚡ FORSAJ NITRO BOSISH [SHIFT / N]</button>
+
+  <div class="race-keys-pill">
+    <div><span class="k-badge">W A S D</span> Boshqarish | <span class="k-badge">SHIFT / N</span> NITRO (NOS)</div>
+    <div><span class="k-badge">SPACE</span> Drift | <span class="k-badge">C</span> Kamera | <span class="k-badge">G</span> Garaj</div>
+  </div>
+
+  <div class="m-cluster">
+    <div class="m-stripe"></div>
+    <div class="cluster-inner">
+      <div class="cluster-header">
+        <span id="hudCarName">BMW M5 CS (F90)</span>
+        <span class="m-mode-badge" id="hudDriveBadge">M xDRIVE SPORT+</span>
+      </div>
+      <div class="speed-gear-row">
+        <div class="speed-display">
+          <span id="speedVal">0</span>
+          <span class="speed-unit">KM/S</span>
+        </div>
+        <div class="gear-box">
+          <span class="gear-label">M GEAR</span>
+          <span id="gearVal">D1</span>
+        </div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-label-row"><span>RPM x1000</span><span id="rpmText">1.2k RPM</span></div>
+        <div class="bar-track"><div id="rpmBarFill"></div></div>
+      </div>
+      <div class="bar-group" style="margin-top:8px">
+        <div class="bar-label-row"><span>⚡ FORSAJ NITRO (NOS) [SHIFT / N]</span><span id="nosText">100%</span></div>
+        <div class="bar-track"><div id="nosBarFill"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FINISH MODAL -->
+<div id="finishModal">
+  <div id="finishTitle">🏆 MARRA! 1-O'RIN!</div>
+  <div id="finishStats"></div>
+  <div style="display:flex; gap:12px; justify-content:center">
+    <button class="start-race-btn" id="playAgainBtn" style="padding:12px 18px; font-size:14px">QAYTA POYGA</button>
+    <button class="hud-btn" id="finishGarageBtn" style="padding:12px 18px; font-size:14px">3D GARAJGA QAYTISH</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // =========================================================
+  // 1. ALL 8 ICONIC BMW MODELS (WITH SCULPTED PROFILE TYPES)
+  // =========================================================
+  const BMW_MODELS = [
+    {
+      id: 'm5cs',
+      name: 'BMW M5 CS (F90)',
+      shortName: 'M5 CS',
+      sub: '635 HP • V8 Twin-Turbo',
+      hp: '635 ot kuchi (4.4L V8)',
+      topSpeedKmh: 335,
+      accelText: '2.9 soniya',
+      bodyType: 'M Super Sedan',
+      defaultColor: '#1a3c30',
+      defaultRim: 'gold',
+      defaultDrl: 'yellow',
+      shape: 'sedan',
+      dims: { w: 2.04, h: 1.24, l: 4.70, wing: 'lip', grille: 'cs_gold', suv: false, v10: false }
+    },
+    {
+      id: 'xm',
+      name: 'BMW XM Label Red',
+      shortName: 'XM Red',
+      sub: '748 HP • Hybrid V8 SUV',
+      hp: '748 ot kuchi (M Hybrid V8)',
+      topSpeedKmh: 315,
+      accelText: '3.1 soniya',
+      bodyType: 'Luxury M SUV',
+      defaultColor: '#14171f',
+      defaultRim: 'red',
+      defaultDrl: 'white',
+      shape: 'suv',
+      dims: { w: 2.18, h: 1.54, l: 4.75, wing: 'roof', grille: 'xm_red', suv: true, v10: false }
+    },
+    {
+      id: 'm4csl',
+      name: 'BMW M4 CSL (G82)',
+      shortName: 'M4 CSL',
+      sub: '550 HP • TwinPower Coupe',
+      hp: '550 ot kuchi (3.0L I6)',
+      topSpeedKmh: 328,
+      accelText: '3.2 soniya',
+      bodyType: 'Track Coupe',
+      defaultColor: '#d4e119',
+      defaultRim: 'black',
+      defaultDrl: 'yellow',
+      shape: 'coupe',
+      dims: { w: 2.02, h: 1.18, l: 4.62, wing: 'gt', grille: 'vertical', suv: false, v10: false }
+    },
+    {
+      id: 'm3gtr',
+      name: 'BMW M3 GTR / G80',
+      shortName: 'M3 GTR',
+      sub: '530 HP • Widebody Legend',
+      hp: '530 ot kuchi (Poyga V8/I6)',
+      topSpeedKmh: 326,
+      accelText: '3.1 soniya',
+      bodyType: 'Widebody GTR',
+      defaultColor: '#0d6e4c',
+      defaultRim: 'silver',
+      defaultDrl: 'white',
+      shape: 'sedan',
+      dims: { w: 2.12, h: 1.22, l: 4.58, wing: 'gt', grille: 'vertical', suv: false, v10: false }
+    },
+    {
+      id: 'm5e60',
+      name: 'BMW M5 E60 (V10)',
+      shortName: 'M5 E60 V10',
+      sub: '507 HP • 5.0L V10 Atmosferniy',
+      hp: '507 ot kuchi (8250 RPM V10)',
+      topSpeedKmh: 330,
+      accelText: '3.4 soniya',
+      bodyType: 'Classic V10 Sedan',
+      defaultColor: '#0052cc',
+      defaultRim: 'silver',
+      defaultDrl: 'white',
+      shape: 'sedan',
+      dims: { w: 1.98, h: 1.24, l: 4.64, wing: 'lip', grille: 'classic', suv: false, v10: true }
+    },
+    {
+      id: 'm8comp',
+      name: 'BMW M8 Competition',
+      shortName: 'M8 Comp',
+      sub: '625 HP • V8 Grand Coupe',
+      hp: '625 ot kuchi (4.4L V8)',
+      topSpeedKmh: 334,
+      accelText: '3.0 soniya',
+      bodyType: 'Super GT Coupe',
+      defaultColor: '#6b21a8',
+      defaultRim: 'gold',
+      defaultDrl: 'yellow',
+      shape: 'coupe',
+      dims: { w: 2.08, h: 1.16, l: 4.78, wing: 'lip', grille: 'cs_gold', suv: false, v10: false }
+    },
+    {
+      id: 'x5m',
+      name: 'BMW X5 M Competition',
+      shortName: 'X5 M Comp',
+      sub: '625 HP • V8 Sport SUV',
+      hp: '625 ot kuchi (4.4L V8)',
+      topSpeedKmh: 308,
+      accelText: '3.5 soniya',
+      bodyType: 'Performance SUV',
+      defaultColor: '#d91b2e',
+      defaultRim: 'black',
+      defaultDrl: 'white',
+      shape: 'suv',
+      dims: { w: 2.15, h: 1.50, l: 4.68, wing: 'roof', grille: 'classic', suv: true, v10: false }
+    },
+    {
+      id: 'i8m',
+      name: 'BMW i8 M Supercar',
+      shortName: 'i8 M Supercar',
+      sub: '680 HP • M Hybrid Exotic',
+      hp: '680 ot kuchi (Twin-Turbo Hybrid)',
+      topSpeedKmh: 342,
+      accelText: '2.7 soniya',
+      bodyType: 'Futuristik Superkar',
+      defaultColor: '#f1f5f9',
+      defaultRim: 'silver',
+      defaultDrl: 'blue',
+      shape: 'supercar',
+      dims: { w: 2.12, h: 1.08, l: 4.60, wing: 'gt', grille: 'i_blue', suv: false, v10: false }
+    }
+  ];
+
+  // =========================================================
+  // 2. WEB AUDIO ENGINE (V8 / V10 + NITRO + BLOWOFF)
+  // =========================================================
+  class BmwSoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.running = false;
+    }
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    }
+    startEngine() {
+      this.init();
+      if (!this.ctx || this.running) return;
+      this.osc1 = this.ctx.createOscillator();
+      this.osc2 = this.ctx.createOscillator();
+      this.filter = this.ctx.createBiquadFilter();
+      this.gainNode = this.ctx.createGain();
+      this.osc1.type = 'sawtooth';
+      this.osc2.type = 'triangle';
+      this.filter.type = 'lowpass';
+      this.filter.frequency.value = 420;
+      this.gainNode.gain.value = 0.05;
+      this.osc1.connect(this.filter);
+      this.osc2.connect(this.filter);
+      this.filter.connect(this.gainNode);
+      this.gainNode.connect(this.ctx.destination);
+      this.osc1.start();
+      this.osc2.start();
+      this.running = true;
+    }
+    updateEngine(rpmNorm, isNitro, isV10, active) {
+      if (!this.running || !this.ctx) return;
+      if (!active) {
+        this.gainNode.gain.setTargetAtTime(0.01, this.ctx.currentTime, 0.1);
+        return;
+      }
+      const baseFreq = isV10 ? (68 + rpmNorm * 235) : (46 + rpmNorm * 160);
+      this.osc1.frequency.setTargetAtTime(baseFreq, this.ctx.currentTime, 0.04);
+      this.osc2.frequency.setTargetAtTime(baseFreq * (isV10 ? 2.5 : 1.5), this.ctx.currentTime, 0.04);
+      this.filter.frequency.setTargetAtTime(300 + rpmNorm * 950 + (isNitro ? 550 : 0), this.ctx.currentTime, 0.05);
+      this.gainNode.gain.setTargetAtTime(0.06 + rpmNorm * 0.07 + (isNitro ? 0.05 : 0), this.ctx.currentTime, 0.05);
+    }
+    playTurboBlowoff() {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const dur = 0.16;
+      const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 1.8);
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(2800, now);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.12, now);
+      g.gain.exponentialRampToValueAtTime(0.005, now + dur);
+      src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+      src.start(now);
+    }
+    playBeep(freq = 880, dur = 0.1) {
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.16, now);
+      g.gain.exponentialRampToValueAtTime(0.005, now + dur);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + dur + 0.01);
+    }
+  }
+  const sound = new BmwSoundEngine();
+
+  // =========================================================
+  // 3. WEBGL SHADERS (CLEARCOAT REFLECTION & FRESNEL PAINT)
+  // =========================================================
+  const canvas = document.getElementById('gameCanvas');
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
+    canvas.height = window.innerHeight * Math.min(window.devicePixelRatio || 1, 2);
+    if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  const vsSource = `
+    attribute vec3 aPos;
+    attribute vec3 aNorm;
+    attribute vec2 aUV;
+
+    uniform mat4 uProj;
+    uniform mat4 uView;
+    uniform mat4 uModel;
+
+    varying vec3 vWorldPos;
+    varying vec3 vNorm;
+    varying vec2 vUV;
+    varying float vDist;
+
+    void main() {
+      vec4 worldPos = uModel * vec4(aPos, 1.0);
+      vec4 viewPos = uView * worldPos;
+      gl_Position = uProj * viewPos;
+      vWorldPos = worldPos.xyz;
+      vNorm = normalize(mat3(uModel) * aNorm);
+      vUV = aUV;
+      vDist = length(viewPos.xyz);
+    }
+  `;
+
+  const fsSource = `
+    precision mediump float;
+    varying vec3 vWorldPos;
+    varying vec3 vNorm;
+    varying vec2 vUV;
+    varying float vDist;
+
+    uniform sampler2D uTex;
+    uniform float uUseTex;
+    uniform vec3 uCol;
+    uniform float uAlpha;
+    uniform float uSpec;
+    uniform float uEmissive;
+    uniform vec3 uCamPos;
+    uniform vec3 uFogCol;
+
+    void main() {
+      if (uEmissive > 0.5) {
+        gl_FragColor = vec4(uCol, uAlpha);
+        return;
+      }
+      vec3 norm = normalize(vNorm);
+      vec3 sunDir = normalize(vec3(0.45, 0.86, 0.42));
+      vec3 fillDir = normalize(vec3(-0.55, 0.45, -0.45));
+      float diff = max(dot(norm, sunDir), 0.0) * 0.72 + max(dot(norm, fillDir), 0.0) * 0.25;
+      float hemi = 0.44 + 0.30 * norm.y;
+
+      vec3 viewDir = normalize(uCamPos - vWorldPos);
+      vec3 halfDir = normalize(sunDir + viewDir);
+      float spec = pow(max(dot(norm, halfDir), 0.0), 48.0) * uSpec;
+
+      // Automotive clearcoat sky reflection & Fresnel rim sheen
+      vec3 refl = reflect(-viewDir, norm);
+      float skyBand = smoothstep(0.0, 0.65, refl.y) * 0.28 * uSpec;
+      float fresnel = pow(1.0 - max(dot(norm, viewDir), 0.0), 3.2) * (uSpec * 0.52);
+
+      vec4 texCol = uUseTex > 0.5 ? texture2D(uTex, vUV) : vec4(1.0);
+      vec3 lit = texCol.rgb * uCol * (hemi + diff) + vec3(spec + skyBand + fresnel);
+
+      float fogFactor = clamp((vDist - 65.0) / 210.0, 0.0, 0.80);
+      vec3 finalCol = mix(lit, uFogCol, fogFactor);
+      gl_FragColor = vec4(finalCol, uAlpha);
+    }
+  `;
+
+  function compileShader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSource));
+  gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSource));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const loc = {
+    aPos: gl.getAttribLocation(prog, 'aPos'),
+    aNorm: gl.getAttribLocation(prog, 'aNorm'),
+    aUV: gl.getAttribLocation(prog, 'aUV'),
+    uProj: gl.getUniformLocation(prog, 'uProj'),
+    uView: gl.getUniformLocation(prog, 'uView'),
+    uModel: gl.getUniformLocation(prog, 'uModel'),
+    uTex: gl.getUniformLocation(prog, 'uTex'),
+    uUseTex: gl.getUniformLocation(prog, 'uUseTex'),
+    uCol: gl.getUniformLocation(prog, 'uCol'),
+    uAlpha: gl.getUniformLocation(prog, 'uAlpha'),
+    uSpec: gl.getUniformLocation(prog, 'uSpec'),
+    uEmissive: gl.getUniformLocation(prog, 'uEmissive'),
+    uCamPos: gl.getUniformLocation(prog, 'uCamPos'),
+    uFogCol: gl.getUniformLocation(prog, 'uFogCol')
+  };
+
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+  // =========================================================
+  // 4. PROCEDURAL TEXTURES
+  // =========================================================
+  function createTexture(drawFn) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    drawFn(c.getContext('2d'), 256, 256);
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    return tex;
+  }
+
+  const texRoad = createTexture((ctx, w, h) => {
+    ctx.fillStyle = '#1b2230';
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1800; i++) {
+      ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)';
+      ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
+    }
+    for (let y = 0; y < h; y += 32) {
+      ctx.fillStyle = (y / 32) % 2 === 0 ? '#e11d48' : '#f8fafc';
+      ctx.fillRect(0, y, 16, 32);
+      ctx.fillRect(w - 16, y, 16, 32);
+    }
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.fillRect(w / 2 - 3, 24, 6, 80);
+    ctx.fillRect(w / 2 - 3, 152, 6, 80);
+  });
+
+  const texChecker = createTexture((ctx, w, h) => {
+    const sq = 32;
+    for (let y = 0; y < h; y += sq) {
+      for (let x = 0; x < w; x += sq) {
+        ctx.fillStyle = ((x / sq + y / sq) % 2 === 0) ? '#ffffff' : '#0f172a';
+        ctx.fillRect(x, y, sq, sq);
+      }
+    }
+  });
+
+  const texBuilding = createTexture((ctx, w, h) => {
+    ctx.fillStyle = '#0d1526';
+    ctx.fillRect(0, 0, w, h);
+    for (let y = 12; y < h - 12; y += 22) {
+      for (let x = 12; x < w - 12; x += 24) {
+        const lit = Math.random() > 0.3;
+        ctx.fillStyle = lit ? (Math.random() > 0.5 ? '#38bdf8' : '#fde047') : '#1e293b';
+        ctx.fillRect(x, y, 14, 12);
+      }
+    }
+  });
+
+  // =========================================================
+  // 5. SCULPTED 3D AUTOMOTIVE BODY & 10-SPOKE WHEEL MESHES
+  // =========================================================
+  function createMeshBuffer(vertices) {
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+    return { vbo, count: vertices.length / 8 };
+  }
+
+  function pushQuad(out, p0, p1, p2, p3) {
+    const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
+    const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+    let nx = uy * vz - uz * vy;
+    let ny = uz * vx - ux * vz;
+    let nz = ux * vy - uy * vx;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl; ny /= nl; nz /= nl;
+
+    out.push(p0[0], p0[1], p0[2], nx, ny, nz, 0, 0);
+    out.push(p1[0], p1[1], p1[2], nx, ny, nz, 1, 0);
+    out.push(p2[0], p2[1], p2[2], nx, ny, nz, 1, 1);
+
+    out.push(p0[0], p0[1], p0[2], nx, ny, nz, 0, 0);
+    out.push(p2[0], p2[1], p2[2], nx, ny, nz, 1, 1);
+    out.push(p3[0], p3[1], p3[2], nx, ny, nz, 0, 1);
+  }
+
+  // Loft a smooth, contoured 3D automotive body shell from cross-sections!
+  // Each station: { z, yBot, yBelt, yShoulder, yTop, wBot, wBelt, wShoulder, wTop, archBoost }
+  function buildSculptedCarShell(shapeType) {
+    const isSuv = (shapeType === 'suv');
+    const isCoupe = (shapeType === 'coupe');
+    const isSuper = (shapeType === 'supercar');
+
+    const rH = isSuv ? 1.52 : (isSuper ? 1.08 : (isCoupe ? 1.20 : 1.26));
+    const hH = isSuv ? 0.96 : (isSuper ? 0.64 : 0.78);
+    const rearZCab = isSuv ? -1.92 : (isCoupe ? -1.25 : -1.15);
+
+    const stations = [
+      // 0: Front splitter & shark-nose fascia (+Z is front)
+      { z:  2.32, yBot: 0.16, yBelt: 0.44, ySh: 0.64, yTop: 0.66, wBot: 0.88, wBelt: 0.94, wSh: 0.88, wTop: 0.70 },
+      // 1: Front bumper & headlights
+      { z:  2.18, yBot: 0.16, yBelt: 0.48, ySh: 0.69, yTop: 0.73, wBot: 0.95, wBelt: 1.01, wSh: 0.94, wTop: 0.78 },
+      // 2: Front wheel arch flare
+      { z:  1.42, yBot: 0.17, yBelt: 0.54, ySh: hH,   yTop: hH+0.04, wBot: 1.04, wBelt: 1.08, wSh: 0.98, wTop: 0.82 },
+      // 3: Base of windshield (Cowl)
+      { z:  0.84, yBot: 0.17, yBelt: 0.56, ySh: hH+0.05, yTop: hH+0.08, wBot: 1.00, wBelt: 1.04, wSh: 0.96, wTop: 0.84 },
+      // 4: Front roof header (sloped A-pillar top)
+      { z:  0.18, yBot: 0.17, yBelt: 0.58, ySh: hH+0.08, yTop: rH, wBot: 1.00, wBelt: 1.04, wSh: 0.95, wTop: 0.75 },
+      // 5: Rear roof header / C-pillar top
+      { z: -0.58, yBot: 0.17, yBelt: 0.60, ySh: hH+0.10, yTop: rH * 0.99, wBot: 1.01, wBelt: 1.05, wSh: 0.96, wTop: 0.75 },
+      // 6: Rear of cabin / C-pillar base (Hofmeister kink)
+      { z: rearZCab, yBot: 0.19, yBelt: 0.62, ySh: hH+0.12, yTop: isSuv ? rH*0.95 : hH+0.15, wBot: 1.05, wBelt: 1.09, wSh: 0.99, wTop: isSuv ? 0.74 : 0.82 },
+      // 7: Rear wheel arch & trunk deck
+      { z: -1.85, yBot: 0.20, yBelt: 0.62, ySh: hH+0.10, yTop: hH+0.12, wBot: 1.03, wBelt: 1.07, wSh: 0.96, wTop: 0.78 },
+      // 8: Rear tail & diffuser (-Z is rear)
+      { z: -2.32, yBot: 0.24, yBelt: 0.56, ySh: hH+0.04, yTop: hH+0.06, wBot: 0.90, wBelt: 0.96, wSh: 0.88, wTop: 0.72 }
+    ];
+
+    // Ring points around cross section (9 points around perimeter, fully closed loop)
+    function getRing(s) {
+      const crown = 0.035;
+      return [
+        [ 0.0,          s.yTop + crown,      s.z], // 0: Top Center Crown
+        [ s.wTop * 0.5, s.yTop + crown*0.6,  s.z], // 1: Mid-Top Right
+        [ s.wTop,       s.yTop,              s.z], // 2: Roof/Hood Edge Right
+        [ s.wSh,        s.ySh,               s.z], // 3: Shoulder Right
+        [ s.wBelt,      s.yBelt,             s.z], // 4: Beltline Right (widest)
+        [ s.wBot,       s.yBot,              s.z], // 5: Bottom Sill Right
+        [-s.wBot,       s.yBot,              s.z], // 6: Bottom Sill Left
+        [-s.wBelt,      s.yBelt,             s.z], // 7: Beltline Left
+        [-s.wSh,        s.ySh,               s.z], // 8: Shoulder Left
+        [-s.wTop,       s.yTop,              s.z], // 9: Roof/Hood Edge Left
+        [-s.wTop * 0.5, s.yTop + crown*0.6,  s.z]  // 10: Mid-Top Left
+      ];
+    }
+
+    const out = [];
+    for (let i = 0; i < stations.length - 1; i++) {
+      const r0 = getRing(stations[i]);
+      const r1 = getRing(stations[i + 1]);
+      const len = r0.length;
+      for (let k = 0; k < len; k++) {
+        const nk = (k + 1) % len;
+        pushQuad(out, r0[k], r0[nk], r1[nk], r1[k]);
+      }
+    }
+
+    // Cap Front Nose & Rear Tail completely
+    const rf = getRing(stations[0]);
+    pushQuad(out, rf[2], rf[1], rf[10], rf[9]);
+    pushQuad(out, rf[3], rf[2], rf[9], rf[8]);
+    pushQuad(out, rf[4], rf[3], rf[8], rf[7]);
+    pushQuad(out, rf[5], rf[4], rf[7], rf[6]);
+
+    const rb = getRing(stations[stations.length - 1]);
+    pushQuad(out, rb[9], rb[10], rb[1], rb[2]);
+    pushQuad(out, rb[8], rb[9], rb[2], rb[3]);
+    pushQuad(out, rb[7], rb[8], rb[3], rb[4]);
+    pushQuad(out, rb[6], rb[7], rb[4], rb[5]);
+
+    return createMeshBuffer(out);
+  }
+
+  // Build Contoured Glass Greenhouse (Windshield, Side Windows, Rear Glass & Carbon Roof) sitting cleanly outside body shell
+  function buildCarGlassMesh(shapeType) {
+    const isSuv = (shapeType === 'suv');
+    const isCoupe = (shapeType === 'coupe');
+    const isSuper = (shapeType === 'supercar');
+    const rH = (isSuv ? 1.52 : (isSuper ? 1.08 : (isCoupe ? 1.20 : 1.26))) + 0.048;
+    const hH = (isSuv ? 0.96 : (isSuper ? 0.64 : 0.78)) + 0.048;
+    const rearZCab = isSuv ? -1.90 : (isCoupe ? -1.23 : -1.13);
+
+    const out = [];
+    // 1. Sloped Front Windshield (2-panel crowned glass so it sits cleanly above the hood/roof crown!)
+    const fwBotY = hH + 0.085, fwTopY = rH - 0.005;
+    pushQuad(out, [0.0, fwBotY + 0.015, 0.82], [0.74, fwBotY, 0.80], [0.66, fwTopY, 0.20], [0.0, fwTopY + 0.015, 0.20]);
+    pushQuad(out, [-0.74, fwBotY, 0.80], [0.0, fwBotY + 0.015, 0.82], [0.0, fwTopY + 0.015, 0.20], [-0.66, fwTopY, 0.20]);
+
+    // 2. Dark Carbon Roof Panel
+    pushQuad(out, [0.0, rH + 0.012, 0.17], [0.68, rH, 0.17], [0.68, rH * 0.99, -0.57], [0.0, rH * 0.99 + 0.012, -0.57]);
+    pushQuad(out, [-0.68, rH, 0.17], [0.0, rH + 0.012, 0.17], [0.0, rH * 0.99 + 0.012, -0.57], [-0.68, rH * 0.99, -0.57]);
+
+    // 3. Sloped Rear Windshield (2-panel crowned glass)
+    const rwTopY = rH * 0.99 - 0.005;
+    const rwBotY = isSuv ? rH * 0.94 : hH + 0.155;
+    pushQuad(out, [0.66, rwTopY, -0.59], [0.0, rwTopY + 0.015, -0.59], [0.0, rwBotY + 0.015, rearZCab - 0.02], [0.72, rwBotY, rearZCab - 0.02]);
+    pushQuad(out, [0.0, rwTopY + 0.015, -0.59], [-0.66, rwTopY, -0.59], [-0.72, rwBotY, rearZCab - 0.02], [0.0, rwBotY + 0.015, rearZCab - 0.02]);
+
+    // 4. Right & Left Side Windows (offset slightly outward at x = ±0.97..±0.76)
+    pushQuad(out,
+      [ 0.965, hH + 0.06,  0.74],
+      [ 0.985, hH + 0.10, rearZCab + 0.08],
+      [ 0.760, rH - 0.04, -0.54],
+      [ 0.760, rH - 0.04,  0.16]
+    );
+    pushQuad(out,
+      [-0.985, hH + 0.10, rearZCab + 0.08],
+      [-0.965, hH + 0.06,  0.74],
+      [-0.760, rH - 0.04,  0.16],
+      [-0.760, rH - 0.04, -0.54]
+    );
+    return createMeshBuffer(out);
+  }
+
+  function buildCubeData() {
+    const faces = [
+      { n: [0,0,1],  v: [[-0.5,-0.5,0.5],[0.5,-0.5,0.5],[0.5,0.5,0.5],[-0.5,0.5,0.5]] },
+      { n: [0,0,-1], v: [[0.5,-0.5,-0.5],[-0.5,-0.5,-0.5],[-0.5,0.5,-0.5],[0.5,0.5,-0.5]] },
+      { n: [0,1,0],  v: [[-0.5,0.5,0.5],[0.5,0.5,0.5],[0.5,0.5,-0.5],[-0.5,0.5,-0.5]] },
+      { n: [0,-1,0], v: [[-0.5,-0.5,-0.5],[0.5,-0.5,-0.5],[0.5,-0.5,0.5],[-0.5,-0.5,0.5]] },
+      { n: [1,0,0],  v: [[0.5,-0.5,0.5],[0.5,-0.5,-0.5],[0.5,0.5,-0.5],[0.5,0.5,0.5]] },
+      { n: [-1,0,0], v: [[-0.5,-0.5,-0.5],[-0.5,-0.5,0.5],[-0.5,0.5,0.5],[-0.5,0.5,-0.5]] }
+    ];
+    const uvs = [[0,1],[1,1],[1,0],[0,0]];
+    const idx = [0,1,2, 0,2,3];
+    const out = [];
+    for (const f of faces) {
+      for (const i of idx) {
+        out.push(f.v[i][0], f.v[i][1], f.v[i][2], f.n[0], f.n[1], f.n[2], uvs[i][0], uvs[i][1]);
+      }
+    }
+    return out;
+  }
+
+  // Smooth Cylinder along X-axis (for wheels)
+  function buildWheelCylinderData(segments = 24) {
+    const out = [];
+    for (let i = 0; i < segments; i++) {
+      const a0 = (i / segments) * Math.PI * 2;
+      const a1 = ((i + 1) / segments) * Math.PI * 2;
+      const y0 = Math.cos(a0) * 0.5, z0 = Math.sin(a0) * 0.5;
+      const y1 = Math.cos(a1) * 0.5, z1 = Math.sin(a1) * 0.5;
+      const ny0 = Math.cos(a0), nz0 = Math.sin(a0);
+      const ny1 = Math.cos(a1), nz1 = Math.sin(a1);
+
+      out.push(-0.5, y0, z0, 0, ny0, nz0, 0, 0);
+      out.push( 0.5, y0, z0, 0, ny0, nz0, 1, 0);
+      out.push( 0.5, y1, z1, 0, ny1, nz1, 1, 1);
+
+      out.push(-0.5, y0, z0, 0, ny0, nz0, 0, 0);
+      out.push( 0.5, y1, z1, 0, ny1, nz1, 1, 1);
+      out.push(-0.5, y1, z1, 0, ny1, nz1, 0, 1);
+
+      out.push(0.5, 0, 0, 1, 0, 0, 0.5, 0.5);
+      out.push(0.5, y1, z1, 1, 0, 0, 1, 1);
+      out.push(0.5, y0, z0, 1, 0, 0, 0, 1);
+
+      out.push(-0.5, 0, 0, -1, 0, 0, 0.5, 0.5);
+      out.push(-0.5, y0, z0, -1, 0, 0, 0, 1);
+      out.push(-0.5, y1, z1, -1, 0, 0, 1, 1);
+    }
+    return out;
+  }
+
+  // Flat Horizontal Cylinder along Y-axis (for Showroom Turntable Disc!)
+  function buildTurntableDiscData(segments = 36) {
+    const out = [];
+    for (let i = 0; i < segments; i++) {
+      const a0 = (i / segments) * Math.PI * 2;
+      const a1 = ((i + 1) / segments) * Math.PI * 2;
+      const x0 = Math.cos(a0) * 0.5, z0 = Math.sin(a0) * 0.5;
+      const x1 = Math.cos(a1) * 0.5, z1 = Math.sin(a1) * 0.5;
+
+      // Top Cap (+Y)
+      out.push(0, 0.5, 0, 0, 1, 0, 0.5, 0.5);
+      out.push(x1, 0.5, z1, 0, 1, 0, 1, 1);
+      out.push(x0, 0.5, z0, 0, 1, 0, 0, 1);
+
+      // Side Rim
+      out.push(x0, -0.5, z0, x0 * 2, 0, z0 * 2, 0, 0);
+      out.push(x0,  0.5, z0, x0 * 2, 0, z0 * 2, 0, 1);
+      out.push(x1,  0.5, z1, x1 * 2, 0, z1 * 2, 1, 1);
+
+      out.push(x0, -0.5, z0, x0 * 2, 0, z0 * 2, 0, 0);
+      out.push(x1,  0.5, z1, x1 * 2, 0, z1 * 2, 1, 1);
+      out.push(x1, -0.5, z1, x1 * 2, 0, z1 * 2, 1, 0);
+    }
+    return out;
+  }
+
+  function buildZdakiCylinderData(segments = 18) {
+    const out = [];
+    for (let i = 0; i < segments; i++) {
+      const a0 = (i / segments) * Math.PI * 2;
+      const a1 = ((i + 1) / segments) * Math.PI * 2;
+      const x0 = Math.cos(a0) * 0.5, y0 = Math.sin(a0) * 0.5;
+      const x1 = Math.cos(a1) * 0.5, y1 = Math.sin(a1) * 0.5;
+      out.push(x0, y0, -0.5, x0*2, y0*2, 0, 0, 0);
+      out.push(x1, y1, -0.5, x1*2, y1*2, 0, 1, 0);
+      out.push(x1, y1,  0.5, x1*2, y1*2, 0, 1, 1);
+      out.push(x0, y0, -0.5, x0*2, y0*2, 0, 0, 0);
+      out.push(x1, y1,  0.5, x1*2, y1*2, 0, 1, 1);
+      out.push(x0, y0,  0.5, x0*2, y0*2, 0, 0, 1);
+    }
+    return out;
+  }
+  const cubeMesh = createMeshBuffer(buildCubeData());
+  const wheelMesh = createMeshBuffer(buildWheelCylinderData(24));
+  const discMesh = createMeshBuffer(buildTurntableDiscData(36));
+  const cylZMesh = createMeshBuffer(buildZdakiCylinderData(18));
+
+  const carBodyMeshes = {
+    sedan: buildSculptedCarShell('sedan'),
+    coupe: buildSculptedCarShell('coupe'),
+    suv: buildSculptedCarShell('suv'),
+    supercar: buildSculptedCarShell('supercar')
+  };
+  const carGlassMeshes = {
+    sedan: buildCarGlassMesh('sedan'),
+    coupe: buildCarGlassMesh('coupe'),
+    suv: buildCarGlassMesh('suv'),
+    supercar: buildCarGlassMesh('supercar')
+  };
+
+  let boundMesh = null;
+  function bindMesh(mesh) {
+    if (boundMesh === mesh) return;
+    boundMesh = mesh;
+    const stride = 8 * 4;
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
+    gl.enableVertexAttribArray(loc.aPos);
+    gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(loc.aNorm);
+    gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, stride, 3 * 4);
+    gl.enableVertexAttribArray(loc.aUV);
+    gl.vertexAttribPointer(loc.aUV, 2, gl.FLOAT, false, stride, 6 * 4);
+  }
+
+  // =========================================================
+  // 6. RIGHT-HANDED CAMERA & MODEL MATRICES (FIXED UP VECTOR!)
+  // =========================================================
+  const Mat4 = {
+    identity() { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); },
+    perspective(fovRad, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovRad / 2);
+      const nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, (2 * far * near) * nf, 0
+      ]);
+    },
+    lookAt(ex, ey, ez, tx, ty, tz) {
+      // Forward vector from eye to target
+      let fx = tx - ex, fy = ty - ey, fz = tz - ez;
+      const fl = Math.hypot(fx, fy, fz) || 1;
+      fx /= fl; fy /= fl; fz /= fl;
+
+      // Right = normalize(cross(f, worldUp(0, 1, 0))) = (-fz, 0, fx)
+      let rx = -fz, ry = 0, rz = fx;
+      const rl = Math.hypot(rx, ry, rz) || 1;
+      rx /= rl; rz /= rl;
+
+      // True Up = cross(r, f) -> uy = rz*fx - rx*fz = fx^2 + fz^2 > 0 (Always upright!)
+      const ux = ry * fz - rz * fy;
+      const uy = rz * fx - rx * fz;
+      const uz = rx * fy - ry * fx;
+
+      return new Float32Array([
+        rx,  ux, -fx, 0,
+        ry,  uy, -fy, 0,
+        rz,  uz, -fz, 0,
+        -(rx * ex + ry * ey + rz * ez),
+        -(ux * ex + uy * ey + uz * ez),
+         (fx * ex + fy * ey + fz * ez), 1
+      ]);
+    },
+    transform(x, y, z, yaw = 0, pitch = 0, sx = 1, sy = 1, sz = 1) {
+      const cy = Math.cos(yaw), syw = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      return new Float32Array([
+        cy * sx,          sp * syw * sx,   -cp * syw * sx, 0,
+        0,                cp * sy,          sp * sy,       0,
+        syw * sz,        -sp * cy * sz,     cp * cy * sz,  0,
+        x,                y,                z,             1
+      ]);
+    }
+  };
+
+  function drawMesh(mesh, x, y, z, sx, sy, sz, col, tex = null, yaw = 0, pitch = 0, alpha = 1.0, spec = 0.2, emissive = 0.0) {
+    bindMesh(mesh);
+    gl.uniformMatrix4fv(loc.uModel, false, Mat4.transform(x, y, z, yaw, pitch, sx, sy, sz));
+    gl.uniform3f(loc.uCol, col[0], col[1], col[2]);
+    gl.uniform1f(loc.uAlpha, alpha);
+    gl.uniform1f(loc.uSpec, spec);
+    gl.uniform1f(loc.uEmissive, emissive);
+    if (tex) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(loc.uTex, 0);
+      gl.uniform1f(loc.uUseTex, 1.0);
+    } else {
+      gl.uniform1f(loc.uUseTex, 0.0);
+    }
+    gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+  }
+
+  function hexToRgb(hex) {
+    const n = parseInt(hex.replace('#', ''), 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+
+  // =========================================================
+  // 7. SCULPTED 3D BMW CAR RENDERER (WITH 10-SPOKE RIMS & NITRO)
+  // =========================================================
+  function renderBmwCar(car, nowSec) {
+    const modelDef = BMW_MODELS.find(m => m.id === car.modelId) || BMW_MODELS[0];
+    const d = modelDef.dims;
+    const shape = modelDef.shape || 'sedan';
+    const x = car.x, y = car.y, z = car.z, yaw = car.yaw;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+
+    function part(mesh, lx, ly, lz, sx, sy_s, sz, col, spec = 0.3, emissive = 0.0, extraYaw = 0, extraPitch = 0, alpha = 1.0) {
+      const wx = x + cy * lx + sy * lz;
+      const wy = y + ly;
+      const wz = z - sy * lx + cy * lz;
+      drawMesh(mesh, wx, wy, wz, sx, sy_s, sz, col, null, yaw + extraYaw, extraPitch, alpha, spec, emissive);
+    }
+
+    const paintCol = car.colorRgb;
+    const specVal = car.finish === 'chrome' ? 1.45 : (car.finish === 'metallic' ? 0.95 : 0.16);
+    const carbonCol = [0.10, 0.11, 0.13];
+    const glassCol  = [0.06, 0.09, 0.14];
+
+    // 1. Soft Ground Shadow & Forsaj Underglow Neon
+    part(discMesh, 0, 0.02, 0, d.w * 1.15, 0.02, d.l * 1.05, [0.02, 0.02, 0.03], 0, 0, 0, 0, 0.72);
+    if (car.neonCol) {
+      part(discMesh, 0, 0.04, 0, d.w * 1.25, 0.02, d.l * 1.08, car.neonCol, 0, 1.0, 0, 0, 0.58);
+    }
+
+    // 2. Sculpted High-Poly 3D Aerodynamic Body Shell
+    const bodyMesh = carBodyMeshes[shape] || carBodyMeshes.sedan;
+    part(bodyMesh, 0, 0, 0, 1.0, 1.0, 1.0, paintCol, specVal);
+
+    // 3. Flush Sloped Automotive Glass Windows (Windshield, Side & Rear Glass)
+    const glassMesh = carGlassMeshes[shape] || carGlassMeshes.sedan;
+    part(glassMesh, 0, 0, 0, 1.0, 1.0, 1.0, glassCol, 1.15);
+
+    // 4. Carbon Fiber Front Splitter, Side Skirts & Hood Vents
+    part(cubeMesh, 0, 0.17, 2.34, 1.65, 0.05, 0.22, carbonCol, 0.7);
+    part(cubeMesh, -1.01, 0.18, 0, 0.08, 0.07, 2.6, carbonCol, 0.7);
+    part(cubeMesh,  1.01, 0.18, 0, 0.08, 0.07, 2.6, carbonCol, 0.7);
+    // M Hood Power Dome Vents
+    part(cubeMesh, -0.26, 0.79, 1.45, 0.14, 0.03, 0.36, carbonCol, 0.6);
+    part(cubeMesh,  0.26, 0.79, 1.45, 0.14, 0.03, 0.36, carbonCol, 0.6);
+
+    // Aerodynamic M Twin-Stalk Side Mirrors
+    const mirY = d.suv ? 1.02 : 0.84;
+    part(cubeMesh, -0.98, mirY, 0.62, 0.22, 0.09, 0.15, paintCol, specVal);
+    part(cubeMesh,  0.98, mirY, 0.62, 0.22, 0.09, 0.15, paintCol, specVal);
+
+    // 5. Iconic BMW Double Kidney Grille (Octagonal Contour + Slats)
+    const frontZ = 2.31;
+    const grilleH = d.grille === 'vertical' ? 0.34 : (d.suv ? 0.34 : 0.22);
+    const grilleY = d.suv ? 0.66 : 0.50;
+    const surroundCol = d.grille === 'xm_red' ? [1.0, 0.15, 0.15]
+                      : (d.grille === 'cs_gold' ? [0.86, 0.70, 0.26]
+                      : (d.grille === 'i_blue' ? [0.1, 0.78, 1.0] : [0.78, 0.82, 0.86]));
+    const isGlowGrille = (d.grille === 'xm_red' || d.grille === 'i_blue') ? 1.0 : 0.0;
+
+    part(cubeMesh, -0.22, grilleY, frontZ, 0.36, grilleH, 0.06, surroundCol, 0.9, isGlowGrille);
+    part(cubeMesh,  0.22, grilleY, frontZ, 0.36, grilleH, 0.06, surroundCol, 0.9, isGlowGrille);
+    part(cubeMesh, -0.22, grilleY, frontZ + 0.015, 0.30, grilleH - 0.05, 0.05, [0.04, 0.04, 0.05], 0.4);
+    part(cubeMesh,  0.22, grilleY, frontZ + 0.015, 0.30, grilleH - 0.05, 0.05, [0.04, 0.04, 0.05], 0.4);
+    // Lower M Bumper Air Intake Mesh
+    part(cubeMesh, 0, 0.28, frontZ - 0.02, 1.35, 0.14, 0.06, [0.05, 0.05, 0.06], 0.3);
+    part(cubeMesh, -0.68, 0.32, frontZ - 0.02, 0.26, 0.18, 0.06, [0.05, 0.05, 0.06], 0.3);
+    part(cubeMesh,  0.68, 0.32, frontZ - 0.02, 0.26, 0.18, 0.06, [0.05, 0.05, 0.06], 0.3);
+
+    // BMW Hood Roundel Badge
+    part(discMesh, 0, d.suv ? 0.88 : 0.69, 2.12, 0.11, 0.02, 0.11, [0.1, 0.6, 1.0], 0.9, 1.0);
+
+    // 6. Aggressive Angled BMW Laser / Angel-Eye Headlights
+    const drlCol = car.drlCol;
+    const hlY = d.suv ? 0.74 : 0.56;
+    part(cubeMesh, -0.66, hlY, frontZ - 0.04, 0.36, 0.10, 0.08, [0.08, 0.10, 0.14], 0.9, 0, -0.15);
+    part(cubeMesh,  0.66, hlY, frontZ - 0.04, 0.36, 0.10, 0.08, [0.08, 0.10, 0.14], 0.9, 0,  0.15);
+    // Twin L-Shaped Laser DRL Halo Tubes
+    for (const side of [-1, 1]) {
+      for (const inner of [0.56, 0.72]) {
+        part(cubeMesh, side * inner, hlY - 0.02, frontZ, 0.12, 0.028, 0.05, drlCol, 1.0, 1.0);
+        part(cubeMesh, side * (inner + 0.05), hlY + 0.01, frontZ, 0.028, 0.07, 0.05, drlCol, 1.0, 1.0);
+      }
+    }
+
+    // 7. Rear 3D LED L-Taillights, Diffuser, Quad M Exhausts & Twin NITRO Flames
+    const rearZ = -2.33;
+    const tlY = d.suv ? 0.86 : 0.68;
+    const tlCol = car.braking ? [1.0, 0.08, 0.08] : [0.90, 0.08, 0.14];
+    part(cubeMesh, -0.64, tlY, rearZ, 0.44, 0.10, 0.06, tlCol, 0.9, 1.0);
+    part(cubeMesh,  0.64, tlY, rearZ, 0.44, 0.10, 0.06, tlCol, 0.9, 1.0);
+    part(cubeMesh, 0, 0.25, rearZ, 1.50, 0.14, 0.08, carbonCol, 0.6);
+
+    // Round Quad M Tailpipes + Multi-Stage Conical Forsaj Twin-Nitro Plume!
+    for (const exX of [-0.54, -0.38, 0.38, 0.54]) {
+      part(cylZMesh, exX, 0.24, rearZ - 0.05, 0.10, 0.10, 0.18, [0.75, 0.78, 0.82], 1.1);
+      part(cylZMesh, exX, 0.24, rearZ - 0.06, 0.07, 0.07, 0.18, [0.05, 0.05, 0.07], 0.2);
+      if (car.nitroActive) {
+        const pulse = 0.85 + Math.sin(nowSec * 50 + exX * 12) * 0.35;
+        // Outer Blue-Violet Plasma Jet
+        part(cylZMesh, exX, 0.24, rearZ - 0.14 - pulse * 0.75, 0.14, 0.14, pulse * 1.45, [0.08, 0.62, 1.0], 1.0, 1.0, 0, 0, 0.85);
+        // Mid Magenta/Violet Shock Diamonds
+        part(cylZMesh, exX, 0.24, rearZ - 0.12 - pulse * 0.52, 0.10, 0.10, pulse * 0.95, [0.58, 0.28, 1.0], 1.0, 1.0, 0, 0, 0.9);
+        // Inner White-Cyan Core Flame
+        part(cylZMesh, exX, 0.24, rearZ - 0.10 - pulse * 0.32, 0.06, 0.06, pulse * 0.65, [0.90, 0.98, 1.0], 1.0, 1.0);
+      }
+    }
+
+    // 8. Rear Aerodynamic Wing / Spoiler
+    if (d.wing === 'gt') {
+      part(cubeMesh, -0.46, 0.88, -2.12, 0.04, 0.26, 0.16, carbonCol, 0.7);
+      part(cubeMesh,  0.46, 0.88, -2.12, 0.04, 0.26, 0.16, carbonCol, 0.7);
+      part(cubeMesh, 0, 1.01, -2.16, 1.86, 0.04, 0.28, carbonCol, 0.9);
+    } else if (d.wing === 'lip') {
+      part(cubeMesh, 0, 0.78, -2.24, 1.56, 0.05, 0.14, carbonCol, 0.85);
+    } else if (d.wing === 'roof') {
+      part(cubeMesh, 0, 1.46, -1.94, 1.48, 0.06, 0.26, carbonCol, 0.85);
+    }
+
+    // 9. 4 Rotating Wheels with 10-Spoke Star Alloy Rims & Red M Brake Calipers
+    const wheelR = d.suv ? 0.41 : 0.36;
+    const wheelW = 0.28;
+    const wxOff = 0.91;
+    const wzFront = 1.42;
+    const wzRear  = -1.42;
+    const tireCol = [0.09, 0.10, 0.12];
+    const rimCol = car.rimCol;
+
+    const wheels = [
+      { lx: -wxOff, lz: wzFront, steer: car.steerAngle * 0.55 },
+      { lx:  wxOff, lz: wzFront, steer: car.steerAngle * 0.55 },
+      { lx: -wxOff, lz: wzRear,  steer: 0 },
+      { lx:  wxOff, lz: wzRear,  steer: 0 }
+    ];
+
+    for (const w of wheels) {
+      // Rubber Tire Cylinder
+      part(wheelMesh, w.lx, wheelR, w.lz, wheelW, wheelR * 2, wheelR * 2, tireCol, 0.25, 0, w.steer, car.wheelSpin);
+      const sideSign = Math.sign(w.lx);
+      const rimX = w.lx + sideSign * (wheelW * 0.32);
+      // Alloy Barrel Lip
+      part(wheelMesh, rimX, wheelR, w.lz, wheelW * 0.42, wheelR * 1.46, wheelR * 1.46, rimCol, 0.95, 0, w.steer, car.wheelSpin);
+      // 5 Crossed Spokes (= 10-Spoke M Star Pattern!)
+      for (let sp = 0; sp < 5; sp++) {
+        const spAngle = car.wheelSpin + (sp / 5) * Math.PI;
+        part(cubeMesh, rimX + sideSign * 0.04, wheelR, w.lz, 0.04, wheelR * 1.38, 0.048, rimCol, 1.0, 0, w.steer, spAngle);
+      }
+      // Red M Brake Caliper
+      part(cubeMesh, rimX, wheelR + 0.06, w.lz - 0.10, 0.07, 0.13, 0.11, [0.92, 0.10, 0.12], 0.85, 0, w.steer);
+    }
+  }
+
+  // =========================================================
+  // 8. 4 ARENAS & CURVED 3D TRACK GENERATOR
+  // =========================================================
+  const ARENA_THEMES = {
+    night_city: {
+      name: 'Tungi Toshkent / Forsaj Neon Shosse',
+      skyCol: [0.04, 0.07, 0.14],
+      fogCol: [0.06, 0.10, 0.20],
+      groundCol: [0.07, 0.09, 0.14],
+      roadWidth: 20.0,
+      radiusX: 220, radiusZ: 155,
+      harmonics: [{ f: 2, a: 28 }, { f: 3, a: -18 }]
+    },
+    nurburgring: {
+      name: 'Nürburgring GP Sport Avtodromi',
+      skyCol: [0.42, 0.66, 0.92],
+      fogCol: [0.60, 0.78, 0.94],
+      groundCol: [0.16, 0.36, 0.15],
+      roadWidth: 19.0,
+      radiusX: 235, radiusZ: 165,
+      harmonics: [{ f: 2, a: -34 }, { f: 4, a: 22 }]
+    },
+    dubai: {
+      name: 'Dubay Cho\'l Avtobani',
+      skyCol: [0.88, 0.56, 0.34],
+      fogCol: [0.85, 0.64, 0.45],
+      groundCol: [0.80, 0.64, 0.42],
+      roadWidth: 22.0,
+      radiusX: 260, radiusZ: 175,
+      harmonics: [{ f: 2, a: 20 }, { f: 3, a: 14 }]
+    },
+    mountain: {
+      name: 'Tog\'li Drift Serpantini',
+      skyCol: [0.55, 0.65, 0.78],
+      fogCol: [0.68, 0.75, 0.84],
+      groundCol: [0.76, 0.80, 0.86],
+      roadWidth: 18.0,
+      radiusX: 195, radiusZ: 145,
+      harmonics: [{ f: 3, a: 36 }, { f: 5, a: -18 }]
+    }
+  };
+
+  let currentArenaKey = 'night_city';
+  const trackPoints = [];
+  let trackTotalLength = 1;
+  let trackMesh = null;
+  const sceneryProps = [];
+
+  function sampleTrackCurve(theta, theme) {
+    let rOffset = 0;
+    for (const h of theme.harmonics) rOffset += Math.sin(theta * h.f) * h.a;
+    return {
+      x: Math.cos(theta) * (theme.radiusX + rOffset),
+      z: Math.sin(theta) * (theme.radiusZ + rOffset * 0.85)
+    };
+  }
+
+  function buildTrackAndScenery(arenaKey) {
+    currentArenaKey = arenaKey;
+    const theme = ARENA_THEMES[arenaKey] || ARENA_THEMES.night_city;
+    trackPoints.length = 0;
+    sceneryProps.length = 0;
+
+    const N = 320;
+    for (let i = 0; i < N; i++) {
+      const p = sampleTrackCurve((i / N) * Math.PI * 2, theme);
+      trackPoints.push({ x: p.x, z: p.z, tx: 0, tz: 1, nx: 1, nz: 0, dist: 0 });
+    }
+
+    let cumDist = 0;
+    for (let i = 0; i < N; i++) {
+      const curr = trackPoints[i];
+      const next = trackPoints[(i + 1) % N];
+      const dx = next.x - curr.x, dz = next.z - curr.z;
+      const segLen = Math.hypot(dx, dz) || 1;
+      curr.tx = dx / segLen;
+      curr.tz = dz / segLen;
+      curr.nx = -curr.tz;
+      curr.nz =  curr.tx;
+      curr.dist = cumDist;
+      cumDist += segLen;
+    }
+    trackTotalLength = cumDist;
+
+    const halfW = theme.roadWidth * 0.5;
+    const verts = [];
+    for (let i = 0; i < N; i++) {
+      const p0 = trackPoints[i], p1 = trackPoints[(i + 1) % N];
+      const l0x = p0.x - p0.nx * halfW, l0z = p0.z - p0.nz * halfW;
+      const r0x = p0.x + p0.nx * halfW, r0z = p0.z + p0.nz * halfW;
+      const l1x = p1.x - p1.nx * halfW, l1z = p1.z - p1.nz * halfW;
+      const r1x = p1.x + p1.nx * halfW, r1z = p1.z + p1.nz * halfW;
+      const v0 = (i % 2 === 0) ? 0 : 1, v1 = v0 + 1;
+
+      verts.push(l0x, 0.02, l0z, 0, 1, 0, 0, v0);
+      verts.push(r0x, 0.02, r0z, 0, 1, 0, 1, v0);
+      verts.push(r1x, 0.02, r1z, 0, 1, 0, 1, v1);
+
+      verts.push(l0x, 0.02, l0z, 0, 1, 0, 0, v0);
+      verts.push(r1x, 0.02, r1z, 0, 1, 0, 1, v1);
+      verts.push(l1x, 0.02, l1z, 0, 1, 0, 0, v1);
+    }
+    trackMesh = createMeshBuffer(verts);
+
+    for (let i = 0; i < N; i += 4) {
+      const p = trackPoints[i];
+      const yaw = Math.atan2(p.tx, p.tz);
+      if (i % 8 === 0) {
+        for (const side of [-1, 1]) {
+          sceneryProps.push({
+            type: 'lamp',
+            x: p.x + p.nx * (halfW + 2.2) * side,
+            z: p.z + p.nz * (halfW + 2.2) * side,
+            yaw
+          });
+        }
+      }
+      for (const side of [-1, 1]) {
+        const distOut = halfW + 14 + (i % 3) * 8;
+        const bx = p.x + p.nx * distOut * side;
+        const bz = p.z + p.nz * distOut * side;
+        if (arenaKey === 'night_city' || arenaKey === 'dubai') {
+          sceneryProps.push({
+            type: 'building', x: bx, z: bz,
+            sx: 12, sy: 18 + ((i * 13) % 36), sz: 12,
+            col: arenaKey === 'dubai' ? [0.85, 0.78, 0.68] : [0.55, 0.65, 0.85]
+          });
+        } else {
+          sceneryProps.push({
+            type: 'tree', x: bx, z: bz,
+            col: arenaKey === 'mountain' ? [0.75, 0.85, 0.92] : [0.16, 0.46, 0.20]
+          });
+        }
+      }
+    }
+  }
+
+  function getClosestTrackInfo(x, z) {
+    let bestIdx = 0, bestD2 = Infinity;
+    for (let i = 0; i < trackPoints.length; i++) {
+      const dx = x - trackPoints[i].x, dz = z - trackPoints[i].z;
+      const d2 = dx * dx + dz * dz;
+      if (d2 < bestD2) { bestD2 = d2; bestIdx = i; }
+    }
+    const pt = trackPoints[bestIdx];
+    const lateral = (x - pt.x) * pt.nx + (z - pt.z) * pt.nz;
+    return { index: bestIdx, pt, lateral, distSq: bestD2 };
+  }
+
+  // =========================================================
+  // 9. SHOWROOM INTERACTION, NITRO & RACE CONTROLS
+  // =========================================================
+  const customConfig = {
+    modelId: 'm5cs',
+    paintHex: '#1a3c30',
+    finish: 'metallic',
+    rimStyle: 'gold',
+    drlStyle: 'yellow',
+    neonStyle: 'cyan',
+    showroomNitro: true
+  };
+
+  function getRimRgb(style) {
+    if (style === 'gold') return [0.85, 0.70, 0.25];
+    if (style === 'black') return [0.13, 0.14, 0.16];
+    if (style === 'red') return [0.92, 0.15, 0.18];
+    return [0.84, 0.87, 0.90];
+  }
+  function getDrlRgb(style) {
+    if (style === 'yellow') return [1.0, 0.88, 0.15];
+    if (style === 'red') return [1.0, 0.15, 0.15];
+    if (style === 'blue') return [0.15, 0.78, 1.0];
+    return [0.95, 0.98, 1.0];
+  }
+  function getNeonRgb(style) {
+    if (style === 'cyan') return [0.0, 0.85, 1.0];
+    if (style === 'red') return [1.0, 0.12, 0.18];
+    if (style === 'gold') return [1.0, 0.78, 0.15];
+    return null;
+  }
+
+  let gameState = 'showroom';
+  let showroomYaw = 0.55;
+  let draggingShowroom = false;
+  let lastMouseX = 0;
+
+  canvas.addEventListener('mousedown', (e) => {
+    if (gameState === 'showroom') {
+      draggingShowroom = true;
+      lastMouseX = e.clientX;
+    }
+  });
+  window.addEventListener('mouseup', () => { draggingShowroom = false; });
+  window.addEventListener('mousemove', (e) => {
+    if (draggingShowroom && gameState === 'showroom') {
+      showroomYaw += (e.clientX - lastMouseX) * 0.008;
+      lastMouseX = e.clientX;
+    }
+  });
+
+  let countdownTimer = 1.6;
+  let raceElapsedTime = 0;
+  let totalLaps = 3;
+  let cameraMode = 0;
+  const CAM_NAMES = ['Orqadan (Forsaj)', 'Pastki Drift', 'Kapot usti (Hood)', 'Rul / Salon', 'Vertolyot'];
+  const racers = [];
+  const smokeParticles = [];
+  let hudNitroPressed = false;
+
+  function createRacer(isPlayer, slotIdx, modelObj, paintHex, rimStyle, drlStyle, neonStyle) {
+    const startIdx = (trackPoints.length - slotIdx * 3) % trackPoints.length;
+    const pt = trackPoints[startIdx];
+    const laneOffset = (slotIdx % 2 === 0 ? -1 : 1) * (slotIdx === 0 ? 0 : 3.6);
+    const yaw = Math.atan2(pt.tx, pt.tz);
+
+    return {
+      isPlayer,
+      name: isPlayer ? `Siz (${modelObj.shortName})` : `Bot ${modelObj.shortName}`,
+      modelId: modelObj.id,
+      topSpeedMs: modelObj.topSpeedKmh / 3.6,
+      colorRgb: hexToRgb(paintHex),
+      finish: isPlayer ? customConfig.finish : 'metallic',
+      rimCol: getRimRgb(rimStyle),
+      drlCol: getDrlRgb(drlStyle),
+      neonCol: getNeonRgb(neonStyle),
+      x: pt.x + pt.nx * laneOffset,
+      y: 0,
+      z: pt.z + pt.nz * laneOffset,
+      vx: 0, vz: 0,
+      speed: 0,
+      yaw,
+      steerAngle: 0,
+      wheelSpin: 0,
+      nitro: 100,
+      nitroActive: false,
+      braking: false,
+      drifting: false,
+      driftScore: 0,
+      lap: 1,
+      lastTrackIdx: startIdx,
+      totalProgress: -slotIdx * 12,
+      aiLanePref: laneOffset,
+      aiSpeedFactor: 0.92 + Math.random() * 0.12
+    };
+  }
+
+  function setupRace() {
+    buildTrackAndScenery(document.getElementById('arenaSelect').value);
+    totalLaps = parseInt(document.getElementById('lapsSelect').value, 10);
+    const botCount = parseInt(document.getElementById('botsSelect').value, 10);
+
+    racers.length = 0;
+    smokeParticles.length = 0;
+
+    const playerModel = BMW_MODELS.find(m => m.id === customConfig.modelId) || BMW_MODELS[0];
+    racers.push(createRacer(
+      true, 0, playerModel,
+      customConfig.paintHex, customConfig.rimStyle, customConfig.drlStyle, customConfig.neonStyle
+    ));
+
+    const botModels = BMW_MODELS.filter(m => m.id !== playerModel.id);
+    botModels.sort((a, b) => (a.id === 'xm' ? -1 : (b.id === 'xm' ? 1 : 0)));
+
+    for (let i = 0; i < botCount; i++) {
+      const bm = botModels[i % botModels.length];
+      racers.push(createRacer(
+        false, i + 1, bm,
+        bm.defaultColor, bm.defaultRim, bm.defaultDrl, i % 2 === 0 ? 'red' : 'cyan'
+      ));
+    }
+
+    document.getElementById('hudCarName').textContent = playerModel.name;
+    document.getElementById('hudDriveBadge').textContent =
+      document.getElementById('handlingSelect').value === 'drift' ? '2WD DRIFT MODE' : 'M xDRIVE SPORT+';
+
+    countdownTimer = 1.6;
+    raceElapsedTime = 0;
+    gameState = 'countdown';
+    document.getElementById('garageOverlay').style.display = 'none';
+    document.getElementById('showroomCenterBadge').style.display = 'none';
+    document.getElementById('finishModal').style.display = 'none';
+    document.getElementById('raceHud').style.display = 'block';
+    document.getElementById('startLightsBox').style.display = 'flex';
+    sound.startEngine();
+  }
+
+  function buildGarageUI() {
+    const listEl = document.getElementById('modelList');
+    listEl.innerHTML = '';
+    for (const m of BMW_MODELS) {
+      const card = document.createElement('div');
+      card.className = 'model-card' + (m.id === customConfig.modelId ? ' active' : '');
+      card.innerHTML = `<div class="mc-name">${m.shortName}</div><div class="mc-sub">${m.sub}</div>`;
+      card.addEventListener('click', () => {
+        sound.playBeep(720, 0.05);
+        customConfig.modelId = m.id;
+        customConfig.paintHex = m.defaultColor;
+        customConfig.rimStyle = m.defaultRim;
+        customConfig.drlStyle = m.defaultDrl;
+        document.getElementById('customColorPicker').value = m.defaultColor;
+        document.getElementById('rimSelect').value = m.defaultRim;
+        document.getElementById('drlSelect').value = m.defaultDrl;
+        updateGarageSelectionUI();
+      });
+      listEl.appendChild(card);
+    }
+    updateGarageSelectionUI();
+  }
+
+  function updateGarageSelectionUI() {
+    const m = BMW_MODELS.find(x => x.id === customConfig.modelId) || BMW_MODELS[0];
+    document.querySelectorAll('.model-card').forEach((el, idx) => {
+      el.classList.toggle('active', BMW_MODELS[idx].id === customConfig.modelId);
+    });
+    document.getElementById('specHP').textContent = m.hp;
+    document.getElementById('specTop').textContent = `${m.topSpeedKmh} km/soat`;
+    document.getElementById('specAcc').textContent = m.accelText;
+    document.getElementById('specBody').textContent = m.bodyType;
+    document.getElementById('showroomTitle').textContent = `${m.name} — ${m.sub}`;
+  }
+
+  document.querySelectorAll('.color-swatch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+      sw.classList.add('active');
+      customConfig.paintHex = sw.getAttribute('data-col');
+      document.getElementById('customColorPicker').value = customConfig.paintHex;
+      sound.playBeep(640, 0.04);
+    });
+  });
+
+  document.getElementById('customColorPicker').addEventListener('input', (e) => {
+    customConfig.paintHex = e.target.value;
+    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+  });
+  document.getElementById('finishSelect').addEventListener('change', (e) => { customConfig.finish = e.target.value; });
+  document.getElementById('rimSelect').addEventListener('change', (e) => { customConfig.rimStyle = e.target.value; });
+  document.getElementById('drlSelect').addEventListener('change', (e) => { customConfig.drlStyle = e.target.value; });
+  document.getElementById('neonSelect').addEventListener('change', (e) => { customConfig.neonStyle = e.target.value; });
+  document.getElementById('arenaSelect').addEventListener('change', (e) => { buildTrackAndScenery(e.target.value); });
+
+  document.getElementById('testNitroBtn').addEventListener('click', () => {
+    customConfig.showroomNitro = !customConfig.showroomNitro;
+    sound.playBeep(920, 0.08);
+  });
+
+  const hudNitroBtn = document.getElementById('hudNitroBtn');
+  hudNitroBtn.addEventListener('mousedown', () => { hudNitroPressed = true; });
+  hudNitroBtn.addEventListener('mouseup', () => { hudNitroPressed = false; });
+  hudNitroBtn.addEventListener('mouseleave', () => { hudNitroPressed = false; });
+  hudNitroBtn.addEventListener('touchstart', (e) => { e.preventDefault(); hudNitroPressed = true; });
+  hudNitroBtn.addEventListener('touchend', () => { hudNitroPressed = false; });
+
+  document.getElementById('startRaceBtn').addEventListener('click', () => setupRace());
+  document.getElementById('restartRaceBtn').addEventListener('click', () => setupRace());
+  document.getElementById('playAgainBtn').addEventListener('click', () => setupRace());
+
+  function openGarage() {
+    gameState = 'showroom';
+    document.getElementById('raceHud').style.display = 'none';
+    document.getElementById('finishModal').style.display = 'none';
+    document.getElementById('garageOverlay').style.display = 'flex';
+    document.getElementById('showroomCenterBadge').style.display = 'block';
+    document.getElementById('nitroVignette').style.opacity = '0';
+  }
+  document.getElementById('backGarageBtn').addEventListener('click', openGarage);
+  document.getElementById('finishGarageBtn').addEventListener('click', openGarage);
+
+  document.getElementById('camSwitchBtn').addEventListener('click', () => {
+    cameraMode = (cameraMode + 1) % CAM_NAMES.length;
+    document.getElementById('camSwitchBtn').textContent = `[C] Kamera: ${CAM_NAMES[cameraMode]}`;
+  });
+
+  const keys = {};
+  window.addEventListener('keydown', (e) => {
+    keys[e.code] = true;
+    if (e.code === 'KeyC' && (gameState === 'racing' || gameState === 'countdown')) {
+      cameraMode = (cameraMode + 1) % CAM_NAMES.length;
+      document.getElementById('camSwitchBtn').textContent = `[C] Kamera: ${CAM_NAMES[cameraMode]}`;
+    }
+    if (e.code === 'KeyG' && gameState !== 'showroom') openGarage();
+    if (e.code === 'KeyR' && gameState === 'racing') setupRace();
+  });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+  // =========================================================
+  // 10. DRIVING PHYSICS, NITRO BOOST, DRIFT & AI
+  // =========================================================
+  let lastBeepSec = -1;
+  let lastPlayerGear = 1;
+
+  function updateRacePhysics(dt) {
+    const theme = ARENA_THEMES[currentArenaKey];
+    const halfRoad = theme.roadWidth * 0.5;
+
+    if (gameState === 'countdown') {
+      countdownTimer -= dt;
+      const secLeft = Math.ceil(countdownTimer);
+      if (secLeft !== lastBeepSec && secLeft >= 0) {
+        lastBeepSec = secLeft;
+        sound.playBeep(secLeft === 0 ? 1320 : 660, secLeft === 0 ? 0.25 : 0.10);
+      }
+      const litCount = Math.min(5, Math.max(0, Math.floor((3.5 - countdownTimer) * 1.6)));
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`l${i}`);
+        el.className = 'f1-light ' + (countdownTimer <= 0.15 ? 'green' : (i <= litCount ? 'red' : ''));
+      }
+      document.getElementById('countdownText').textContent =
+        countdownTimer <= 0.15 ? 'OLG\'A — START!' : `STARTGA: ${Math.max(1, secLeft)}...`;
+
+      if (countdownTimer <= -0.35) {
+        gameState = 'racing';
+        document.getElementById('startLightsBox').style.display = 'none';
+      }
+      return;
+    }
+
+    if (gameState !== 'racing') return;
+    raceElapsedTime += dt;
+
+    const handlingMode = document.getElementById('handlingSelect').value;
+    const aiDiff = document.getElementById('aiDiffSelect').value;
+    const diffMult = aiDiff === 'easy' ? 0.78 : (aiDiff === 'medium' ? 0.91 : 1.03);
+
+    for (const r of racers) {
+      if (r.isPlayer) {
+        const wantNitro = !!(keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyN'] || keys['KeyE'] || hudNitroPressed);
+        const throttle = (keys['KeyW'] || keys['ArrowUp'] || wantNitro) ? 1 : 0;
+        const brakeRev = (keys['KeyS'] || keys['ArrowDown']) ? 1 : 0;
+        const left     = (keys['KeyA'] || keys['ArrowLeft']) ? 1 : 0;
+        const right    = (keys['KeyD'] || keys['ArrowRight']) ? 1 : 0;
+        const handbrake = !!(keys['Space']);
+
+        r.braking = brakeRev > 0;
+        r.nitroActive = wantNitro && r.nitro > 1;
+        if (r.nitroActive) {
+          r.nitro = Math.max(0, r.nitro - dt * 20);
+        } else {
+          r.nitro = Math.min(100, r.nitro + dt * 9.0);
+        }
+        document.getElementById('nitroVignette').style.opacity = r.nitroActive ? '1' : '0';
+
+        const accelForce = r.nitroActive ? 44.0 : 25.5;
+        if (throttle > 0) {
+          r.speed += accelForce * dt;
+        } else if (brakeRev > 0) {
+          r.speed -= (r.speed > 0 ? 38.0 : 15.0) * dt;
+        } else {
+          r.speed *= Math.pow(0.84, dt);
+        }
+
+        const maxSpd = r.topSpeedMs * (r.nitroActive ? 1.22 : 1.0);
+        r.speed = Math.max(-18, Math.min(maxSpd, r.speed));
+
+        const steerInput = left - right;
+        r.steerAngle += (steerInput - r.steerAngle) * Math.min(1, dt * 10);
+        const turnRate = (handlingMode === 'drift' || handbrake) ? 2.15 : 1.72;
+        if (Math.abs(r.speed) > 0.5) {
+          r.yaw += r.steerAngle * turnRate * dt * (r.speed >= 0 ? 1 : -1);
+        }
+
+        const fx = Math.sin(r.yaw), fz = Math.cos(r.yaw);
+        const grip = handbrake ? 2.2 : (handlingMode === 'drift' ? 3.8 : 8.5);
+        r.vx += (fx * r.speed - r.vx) * Math.min(1, dt * grip);
+        r.vz += (fz * r.speed - r.vz) * Math.min(1, dt * grip);
+
+        r.x += r.vx * dt;
+        r.z += r.vz * dt;
+        r.wheelSpin += r.speed * dt * 2.2;
+
+        const moveAngle = Math.atan2(r.vx, r.vz);
+        const slip = Math.abs(Math.atan2(Math.sin(r.yaw - moveAngle), Math.cos(r.yaw - moveAngle)));
+        r.drifting = (handbrake || slip > 0.24) && r.speed > 14;
+        if (r.drifting || r.nitroActive) {
+          if (r.drifting) {
+            r.driftScore += Math.round(dt * 420);
+            const db = document.getElementById('driftBanner');
+            db.textContent = `FORSAJ DRIFT: +${r.driftScore} BALL!`;
+            db.style.opacity = '1';
+          }
+          smokeParticles.push({
+            x: r.x - fx * 2.3 + (Math.random() - 0.5) * 1.3,
+            y: 0.22,
+            z: r.z - fz * 2.3 + (Math.random() - 0.5) * 1.3,
+            col: r.nitroActive ? [0.15, 0.78, 1.0] : [0.85, 0.87, 0.90],
+            size: 0.52,
+            life: 0.50
+          });
+        } else {
+          document.getElementById('driftBanner').style.opacity = '0';
+        }
+      } else {
+        const info = getClosestTrackInfo(r.x, r.z);
+        const lookIdx = (info.index + 8) % trackPoints.length;
+        const targetPt = trackPoints[lookIdx];
+        const tx = targetPt.x + targetPt.nx * r.aiLanePref;
+        const tz = targetPt.z + targetPt.nz * r.aiLanePref;
+
+        const desiredYaw = Math.atan2(tx - r.x, tz - r.z);
+        let diffYaw = Math.atan2(Math.sin(desiredYaw - r.yaw), Math.cos(desiredYaw - r.yaw));
+        r.steerAngle = Math.max(-1, Math.min(1, diffYaw * 2.5));
+        r.yaw += diffYaw * Math.min(1, dt * 5.2);
+
+        const cornerBrake = Math.max(0.62, 1.0 - Math.abs(diffYaw) * 0.85);
+        const targetSpeed = r.topSpeedMs * diffMult * r.aiSpeedFactor * cornerBrake;
+        r.speed += (targetSpeed - r.speed) * Math.min(1, dt * 2.6);
+        r.nitroActive = (Math.abs(diffYaw) < 0.08 && r.speed > r.topSpeedMs * 0.82 && Math.random() < 0.35);
+
+        r.vx = Math.sin(r.yaw) * r.speed;
+        r.vz = Math.cos(r.yaw) * r.speed;
+        r.x += r.vx * dt;
+        r.z += r.vz * dt;
+        r.wheelSpin += r.speed * dt * 2.2;
+      }
+
+      const tInfo = getClosestTrackInfo(r.x, r.z);
+      const maxEdge = halfRoad + 1.8;
+      if (Math.abs(tInfo.lateral) > maxEdge) {
+        const sign = Math.sign(tInfo.lateral);
+        r.x = tInfo.pt.x + tInfo.pt.nx * maxEdge * sign;
+        r.z = tInfo.pt.z + tInfo.pt.nz * maxEdge * sign;
+        r.speed *= 0.92;
+      }
+
+      const N = trackPoints.length;
+      if (r.lastTrackIdx > N * 0.75 && tInfo.index < N * 0.25) {
+        r.lap++;
+        if (r.isPlayer) {
+          sound.playBeep(1040, 0.14);
+          if (totalLaps < 50 && r.lap > totalLaps) finishRace();
+        }
+      } else if (r.lastTrackIdx < N * 0.25 && tInfo.index > N * 0.75) {
+        r.lap = Math.max(1, r.lap - 1);
+      }
+      r.lastTrackIdx = tInfo.index;
+      r.totalProgress = (r.lap - 1) * trackTotalLength + tInfo.pt.dist;
+    }
+
+    for (let i = 0; i < racers.length; i++) {
+      for (let j = i + 1; j < racers.length; j++) {
+        const a = racers[i], b = racers[j];
+        const dx = b.x - a.x, dz = b.z - a.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist > 0.01 && dist < 3.1) {
+          const push = (3.1 - dist) * 0.5;
+          const nx = dx / dist, nz = dz / dist;
+          a.x -= nx * push; a.z -= nz * push;
+          b.x += nx * push; b.z += nz * push;
+        }
+      }
+    }
+
+    for (let i = smokeParticles.length - 1; i >= 0; i--) {
+      const sp = smokeParticles[i];
+      sp.y += dt * 1.1;
+      sp.size += dt * 1.8;
+      sp.life -= dt;
+      if (sp.life <= 0) smokeParticles.splice(i, 1);
+    }
+
+    updateRaceHUD();
+  }
+
+  function finishRace() {
+    gameState = 'finished';
+    const sorted = [...racers].sort((a, b) => b.totalProgress - a.totalProgress);
+    const pos = sorted.findIndex(r => r.isPlayer) + 1;
+    const player = racers[0];
+    document.getElementById('finishTitle').textContent =
+      pos === 1 ? '🏆 G\'ALABA! 1-O\'RIN!' : `MARRA! ${pos}-O'RIN!`;
+    document.getElementById('finishStats').innerHTML = `
+      Mashina: <strong>${BMW_MODELS.find(m => m.id === player.modelId).name}</strong><br>
+      Umumiy vaqt: <strong>${raceElapsedTime.toFixed(1)} soniya</strong><br>
+      Drift ballari: <strong>${player.driftScore} ball</strong>
+    `;
+    document.getElementById('finishModal').style.display = 'block';
+  }
+
+  function updateRaceHUD() {
+    const p = racers[0];
+    if (!p) return;
+
+    const kmh = Math.round(Math.abs(p.speed) * 3.6);
+    document.getElementById('speedVal').textContent = kmh;
+
+    const gear = p.speed < -0.5 ? 'R' : `D${Math.min(8, Math.max(1, Math.floor(kmh / 42) + 1))}`;
+    if (gear !== lastPlayerGear) {
+      if (kmh > 45) sound.playTurboBlowoff();
+      lastPlayerGear = gear;
+    }
+    document.getElementById('gearVal').textContent = gear;
+
+    const gearNum = Math.min(8, Math.max(1, Math.floor(kmh / 42) + 1));
+    const rpmNorm = Math.min(1.0, Math.max(0.15, (kmh - (gearNum - 1) * 38) / 48));
+    const isV10 = (p.modelId === 'm5e60');
+    sound.updateEngine(rpmNorm, p.nitroActive, isV10, gameState === 'racing');
+
+    document.getElementById('rpmText').textContent = `${(1.0 + rpmNorm * (isV10 ? 7.2 : 6.2)).toFixed(1)}k RPM`;
+    document.getElementById('rpmBarFill').style.width = `${Math.round(rpmNorm * 100)}%`;
+    document.getElementById('nosText').textContent = `${Math.round(p.nitro)}%`;
+    document.getElementById('nosBarFill').style.width = `${Math.round(p.nitro)}%`;
+
+    const sorted = [...racers].sort((a, b) => b.totalProgress - a.totalProgress);
+    const pos = sorted.findIndex(r => r.isPlayer) + 1;
+    document.getElementById('posText').innerHTML = `${pos}<span>/${racers.length}</span>`;
+    document.getElementById('lapText').innerHTML =
+      totalLaps > 50 ? `${p.lap}<span>/∞</span>` : `${Math.min(totalLaps, p.lap)}<span>/${totalLaps}</span>`;
+
+    const mins = Math.floor(raceElapsedTime / 60);
+    const secs = (raceElapsedTime % 60).toFixed(1);
+    document.getElementById('timeText').textContent = `${String(mins).padStart(2, '0')}:${secs.padStart(4, '0')}`;
+
+    const stHtml = sorted.slice(0, 6).map((r, i) => `
+      <div class="st-row ${r.isPlayer ? 'player-row' : ''}">
+        <span>${i + 1}. ${r.name}</span>
+        <span>Lap ${r.lap}</span>
+      </div>
+    `).join('');
+    document.getElementById('standingsList').innerHTML = stHtml;
+  }
+
+  // =========================================================
+  // 11. MINIMAP & MAIN 3D SCENE RENDER LOOP
+  // =========================================================
+  const mmCtx = document.getElementById('minimapCanvas').getContext('2d');
+  function renderMinimap() {
+    const w = 176, h = 176;
+    mmCtx.clearRect(0, 0, w, h);
+    mmCtx.save();
+    mmCtx.translate(w / 2, h / 2);
+    const scale = 0.27;
+
+    mmCtx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+    mmCtx.lineWidth = 6;
+    mmCtx.beginPath();
+    for (let i = 0; i < trackPoints.length; i += 2) {
+      const pt = trackPoints[i];
+      if (i === 0) mmCtx.moveTo(pt.x * scale, pt.z * scale);
+      else mmCtx.lineTo(pt.x * scale, pt.z * scale);
+    }
+    mmCtx.closePath();
+    mmCtx.stroke();
+
+    for (const r of racers) {
+      mmCtx.fillStyle = r.isPlayer ? '#4ade80' : '#f43f5e';
+      mmCtx.beginPath();
+      mmCtx.arc(r.x * scale, r.z * scale, r.isPlayer ? 5.2 : 3.8, 0, Math.PI * 2);
+      mmCtx.fill();
+    }
+    mmCtx.restore();
+  }
+
+  let lastMs = performance.now();
+  function animate(nowMs) {
+    const dt = Math.min(0.05, (nowMs - lastMs) / 1000);
+    lastMs = nowMs;
+    const nowSec = nowMs / 1000;
+
+    const theme = ARENA_THEMES[currentArenaKey];
+    gl.clearColor(theme.skyCol[0], theme.skyCol[1], theme.skyCol[2], 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform3f(loc.uFogCol, theme.fogCol[0], theme.fogCol[1], theme.fogCol[2]);
+
+    const aspect = canvas.width / canvas.height;
+
+    if (gameState === 'showroom') {
+      sound.updateEngine(0.1, false, false, false);
+      if (!draggingShowroom) showroomYaw += dt * 0.42;
+
+      const proj = Mat4.perspective(0.75, aspect, 0.1, 350.0);
+      gl.uniformMatrix4fv(loc.uProj, false, proj);
+
+      const camX = Math.sin(showroomYaw) * 6.5;
+      const camZ = Math.cos(showroomYaw) * 6.5;
+      const camY = 1.78;
+      gl.uniform3f(loc.uCamPos, camX, camY, camZ);
+      gl.uniformMatrix4fv(loc.uView, false, Mat4.lookAt(camX, camY, camZ, 0, 0.62, 0));
+
+      // Showroom Floor & Horizontal Neon Turntable Podium
+      drawMesh(cubeMesh, 0, -0.15, 0, 120, 0.2, 120, [0.05, 0.07, 0.12], null, 0, 0, 1.0, 0.6);
+      drawMesh(discMesh, 0, 0.01, 0, 6.8, 0.08, 6.8, [0.11, 0.15, 0.23], null, 0, 0, 1.0, 0.85);
+      drawMesh(discMesh, 0, 0.02, 0, 7.05, 0.03, 7.05, [0.0, 0.62, 1.0], null, 0, 0, 1.0, 1.0, 1.0);
+
+      // Render Selected Sculpted 3D BMW Model on Turntable
+      const previewCar = {
+        modelId: customConfig.modelId,
+        x: 0, y: 0.05, z: 0,
+        yaw: 0.35,
+        steerAngle: 0.16,
+        wheelSpin: nowSec * 1.4,
+        colorRgb: hexToRgb(customConfig.paintHex),
+        finish: customConfig.finish,
+        rimCol: getRimRgb(customConfig.rimStyle),
+        drlCol: getDrlRgb(customConfig.drlStyle),
+        neonCol: getNeonRgb(customConfig.neonStyle),
+        braking: false,
+        nitroActive: !!(customConfig.showroomNitro || keys['ShiftLeft'] || keys['ShiftRight'])
+      };
+      renderBmwCar(previewCar, nowSec);
+    } else {
+      updateRacePhysics(dt);
+
+      const player = racers[0];
+      const fov = (player.nitroActive ? 1.18 : 0.96);
+      gl.uniformMatrix4fv(loc.uProj, false, Mat4.perspective(fov, aspect, 0.15, 380.0));
+
+      const fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
+      let camX, camY, camZ, lookX, lookY, lookZ;
+
+      if (cameraMode === 0) {
+        const dist = player.nitroActive ? 7.4 : 6.5;
+        camX = player.x - fx * dist;
+        camZ = player.z - fz * dist;
+        camY = player.y + 2.05;
+        lookX = player.x + fx * 4.0;
+        lookY = player.y + 0.85;
+        lookZ = player.z + fz * 4.0;
+      } else if (cameraMode === 1) {
+        camX = player.x - fx * 5.0 + fz * 1.1;
+        camZ = player.z - fz * 5.0 - fx * 1.1;
+        camY = player.y + 1.25;
+        lookX = player.x + fx * 5.0;
+        lookY = player.y + 0.68;
+        lookZ = player.z + fz * 5.0;
+      } else if (cameraMode === 2) {
+        camX = player.x + fx * 0.45;
+        camZ = player.z + fz * 0.45;
+        camY = player.y + 1.28;
+        lookX = player.x + fx * 12.0;
+        lookY = player.y + 1.08;
+        lookZ = player.z + fz * 12.0;
+      } else if (cameraMode === 3) {
+        camX = player.x - fx * 0.15;
+        camZ = player.z - fz * 0.15;
+        camY = player.y + 1.22;
+        lookX = player.x + fx * 10.0;
+        lookY = player.y + 1.10;
+        lookZ = player.z + fz * 10.0;
+      } else {
+        camX = player.x - fx * 12.5;
+        camZ = player.z - fz * 12.5;
+        camY = player.y + 6.5;
+        lookX = player.x + fx * 3.0;
+        lookY = player.y + 0.8;
+        lookZ = player.z + fz * 3.0;
+      }
+
+      gl.uniform3f(loc.uCamPos, camX, camY, camZ);
+      gl.uniformMatrix4fv(loc.uView, false, Mat4.lookAt(camX, camY, camZ, lookX, lookY, lookZ));
+
+      drawMesh(cubeMesh, 0, -0.15, 0, 900, 0.2, 900, theme.groundCol, null, 0, 0, 1.0, 0.05);
+
+      if (trackMesh) {
+        drawMesh(trackMesh, 0, 0, 0, 1, 1, 1, [1, 1, 1], texRoad, 0, 0, 1.0, 0.35);
+      }
+
+      const sp0 = trackPoints[0];
+      const startYaw = Math.atan2(sp0.tx, sp0.tz);
+      drawMesh(cubeMesh, sp0.x, 0.04, sp0.z, theme.roadWidth, 0.02, 3.2, [1, 1, 1], texChecker, startYaw);
+      drawMesh(cubeMesh, sp0.x - sp0.nx * (theme.roadWidth * 0.52), 4.0, sp0.z - sp0.nz * (theme.roadWidth * 0.52), 0.8, 8.0, 0.8, [0.15, 0.2, 0.28], null, startYaw);
+      drawMesh(cubeMesh, sp0.x + sp0.nx * (theme.roadWidth * 0.52), 4.0, sp0.z + sp0.nz * (theme.roadWidth * 0.52), 0.8, 8.0, 0.8, [0.15, 0.2, 0.28], null, startYaw);
+      drawMesh(cubeMesh, sp0.x, 7.6, sp0.z, theme.roadWidth + 1.5, 1.2, 1.2, [0.0, 0.4, 0.75], null, startYaw, 0, 1.0, 0.5);
+
+      for (const pr of sceneryProps) {
+        if (Math.hypot(pr.x - player.x, pr.z - player.z) > 280) continue;
+        if (pr.type === 'building') {
+          drawMesh(cubeMesh, pr.x, pr.sy * 0.5, pr.z, pr.sx, pr.sy, pr.sz, pr.col, texBuilding, 0, 0, 1.0, 0.3);
+        } else if (pr.type === 'lamp') {
+          drawMesh(cubeMesh, pr.x, 3.5, pr.z, 0.22, 7.0, 0.22, [0.3, 0.35, 0.4], null, pr.yaw);
+          drawMesh(cubeMesh, pr.x, 7.0, pr.z, 1.2, 0.25, 0.4, [1.0, 0.92, 0.7], null, pr.yaw, 0, 1.0, 0.5, 1.0);
+        } else {
+          drawMesh(cubeMesh, pr.x, 1.5, pr.z, 0.6, 3.0, 0.6, [0.38, 0.24, 0.12]);
+          drawMesh(cubeMesh, pr.x, 4.2, pr.z, 3.4, 3.8, 3.4, pr.col);
+        }
+      }
+
+      for (const r of racers) {
+        if (r.isPlayer && (cameraMode === 2 || cameraMode === 3)) continue;
+        renderBmwCar(r, nowSec);
+      }
+
+      for (const sp of smokeParticles) {
+        drawMesh(cubeMesh, sp.x, sp.y, sp.z, sp.size, sp.size, sp.size, sp.col, null, nowSec * 2, 0, sp.life, 0, 0);
+      }
+
+      renderMinimap();
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  buildTrackAndScenery('night_city');
+  buildGarageUI();
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

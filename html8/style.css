@@ -1,0 +1,50 @@
+*{
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    
+}
+
+.container{
+    
+    display: flex;
+    flex-direction: canter ;
+    width: 300px;
+    background-color: rgb(39, 39, 255); 
+    justify-content: center;
+    gap: 9px;
+
+}
+
+.box1{
+
+    order: 1;
+
+}
+.box2{
+
+    order: -1;
+
+}
+.box3{
+
+    order: 1;
+
+}
+.box{
+    width: 150px;
+    background-color: #07ac38;
+    color: black ;
+    padding: 10px;
+    margin: 5px;
+}
+
+.grow{
+    flex-shrink: 0;
+    background-color: yellowgreen;
+
+}
+.card{
+    
+}
+
